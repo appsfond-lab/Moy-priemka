@@ -1,4 +1,4 @@
-const CACHE_NAME = "moya-priemka-v32";
+const CACHE_NAME = "moya-priemka-v33";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(FILES)));
