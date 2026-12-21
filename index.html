@@ -514,6 +514,7 @@ $('makeReport').onclick=()=>{const audit=collectReportQualityIssues();renderRepo
   return '<section class="defect"><h3>Недостаток №'+(i+1)+': '+esc(d.element||'Элемент не указан')+'</h3>'+
    '<p><b>Помещение / зона:</b> '+esc(d.room||'Не указано')+'</p>'+
    '<p><b>Категория:</b> '+esc(d.category||'—')+' · <b>Серьёзность:</b> '+esc(d.severity||'—')+'</p>'+
+   (d.templateSnapshot?'<p><b>Шаблон методики:</b> '+esc(d.templateSnapshot.title||'')+'. Рекомендации и перечень фото являются ориентиром; фактические действия и выводы определяет специалист.</p>':'')+
    '<p><b>Описание:</b> '+esc(d.description||'—')+'</p>'+
    (d.value?'<p><b>Фактический замер:</b> '+esc(d.value)+' '+esc(d.unit||'')+'</p>':'')+
    (d.normValue?'<p><b>Нормативное / проектное значение:</b> '+esc(d.normValue)+'</p>':'')+
