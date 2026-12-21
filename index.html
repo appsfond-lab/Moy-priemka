@@ -523,6 +523,13 @@ function houseChecklistApplicability(item,profile){
  if(profile.sewer==='Канализация отсутствует'&&section==='Канализация')return 'excluded';
  if(profile.roof==='Плоская'&&section==='Кровля'&&/конька|ендов|скатов|стропильн/i.test(description))return 'review';
  if(profile.attic==='Мансарда'&&section==='Чердак и стропильная система')return 'review';
+ if(profile.foundation&&section==='Фундамент и цоколь')return 'review';
+ if(profile.walls&&section==='Фасад и наружные стены')return 'review';
+ if(profile.floors&&section==='Перекрытия и внутренние конструкции')return 'review';
+ if(profile.roof&&section==='Кровля')return 'review';
+ if(profile.attic&&section==='Чердак и стропильная система')return 'review';
+ if(profile.electricity==='Автономный источник'&&section==='Электроснабжение')return 'review';
+ if(profile.ventilation&&section==='Вентиляция')return 'review';
  return 'applicable';
 }
 function houseProfilePanelHtml(profile){
