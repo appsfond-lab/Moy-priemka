@@ -201,10 +201,12 @@ function homeObjectProgress(o){
  const byRoom=o.checksByRoom&&typeof o.checksByRoom==='object'?o.checksByRoom:{};
  const legacy=o.checks&&typeof o.checks==='object'?o.checks:{};
  const hasRoomData=Object.keys(byRoom).some(room=>byRoom[room]&&Object.keys(byRoom[room]).length);
- let done=0,issues=0,total=items.length*rooms.length;
+ let done=0,issues=0,total=0;
  rooms.forEach((room,index)=>{
   const values=byRoom[room]||(!hasRoomData&&index===0?legacy:{});
   items.forEach((item,i)=>{
+   if(!checklistItemBelongsToRoom(item,room,kind))return;
+   total++;
    const status=values[kind+'-'+i]?.status||'Не проверено';
    if(status!=='Не проверено')done++;
    if(status==='Есть замечание')issues++;
