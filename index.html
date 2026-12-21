@@ -9,13 +9,19 @@
 <style>
 :root{--navy:#172b4d;--blue:#1769aa;--bg:#f1f4f8;--line:#dce3ec;--muted:#66758a;--green:#16845b;--red:#b83b45}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1b2b43;font:15px Arial,sans-serif}header{background:var(--navy);color:#fff;padding:19px 16px 15px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}header h1{font-size:22px;margin:0}header p{font-size:12px;color:#cbd7e8;margin:5px 0 0}.wrap{max-width:760px;margin:auto;padding:14px 13px 90px}.tabs{display:flex;gap:7px;overflow:auto;padding:10px 0 2px;max-width:760px;margin:auto}.tabs button{touch-action:manipulation;white-space:nowrap;width:auto;margin:0;padding:10px 13px;background:#ffffff20;color:#fff;border:1px solid #ffffff35;font-size:13px}.tabs button.active{background:#fff;color:var(--navy)}.card{background:#fff;border:1px solid #e8edf3;border-radius:15px;padding:16px;margin:0 0 13px;box-shadow:0 3px 12px #172b4d0a}.card h2{font-size:18px;margin:0 0 13px}.card h3{font-size:15px;margin:16px 0 8px}label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px;color:#34445b}input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:12px;font:16px Arial;background:#fff;color:#172b4d}textarea{min-height:84px;resize:vertical}input[type=file]{font-size:13px;padding:9px}input[type=checkbox]{width:auto}button{border:0;border-radius:10px;background:var(--blue);color:#fff;padding:13px 15px;font-size:15px;font-weight:600;width:100%;margin-top:10px;cursor:pointer}button.secondary{background:#e8eef5;color:var(--navy)}button.danger{background:#fff0f0;color:var(--red)}button.inline{width:auto;padding:8px 11px;margin:5px 5px 0 0;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.muted,.hint{color:var(--muted);font-size:12px;line-height:1.45}.hidden{display:none!important}.route-card{margin-bottom:14px}.route-progress{margin:10px 0 14px}.route-track{height:8px;background:#e5eaf0;border-radius:8px;overflow:hidden;margin-top:6px}.route-track span{display:block;height:100%;background:#3974b8;border-radius:8px}.route-zone{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid #e1e6ec}.route-zone-main{display:flex;align-items:center;gap:10px;min-width:0}.route-index{display:grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:#edf1f5;font-weight:bold}.route-zone-main small{display:block;color:#66758a;font-size:11px;margin-top:3px}.route-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.route-actions button{font-size:11px;padding:7px}.route-zone b{overflow-wrap:anywhere}.zone-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 15px}.zone-map button{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:54px;margin:0;padding:9px 10px;text-align:left;background:#f3f6fa;color:#172b4d;border:1px solid #dce3ec;font-size:12px}.zone-map button:active{background:#e5edf6}.zone-map button span:first-child{overflow-wrap:anywhere}.zone-map .zone-count{flex:none;display:grid;place-items:center;min-width:24px;height:24px;border-radius:20px;background:#dce8f4;color:#244b72;font-weight:bold}.zone-map .zone-count.has-issues{background:#fff0d9;color:#8a4d00}@media(min-width:620px){.zone-map{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.route-zone{align-items:flex-start;flex-direction:column}.route-actions{justify-content:flex-start}}.check-section{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 4px;padding:10px 12px;background:#edf3f8;border-radius:9px;color:var(--navy)}.check-section span{font-size:11px;color:var(--muted);font-weight:normal}.item{border-top:1px solid var(--line);padding:13px 0}.item:first-child{border-top:0}.tag{display:inline-block;background:#eaf1f8;color:#284b70;padding:4px 8px;border-radius:20px;font-size:11px;margin:2px}.photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:8px}.photo-grid img{width:100%;height:145px;object-fit:cover;border-radius:8px}.photo-entry{min-width:0;border:1px solid var(--line);border-radius:9px;padding:6px;background:#fff}.photo-entry img{display:block;width:100%;height:125px;object-fit:contain;background:#f7f9fc;border-radius:6px}.photo-entry button{width:100%;margin:6px 0 2px}.photo-entry small{display:block;color:var(--muted);font-size:11px;text-align:center;padding:2px}.doc{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.doc a{color:var(--blue);overflow-wrap:anywhere}.actions{display:flex;flex-wrap:wrap;gap:6px}.actions button{width:auto;flex:1;min-width:110px}.empty{text-align:center;color:var(--muted);padding:22px 8px}.status{background:#e8f5ef;color:#176b4b;padding:9px 11px;border-radius:9px;font-size:12px;margin-bottom:12px}.measure{display:grid;grid-template-columns:1fr 100px;gap:8px}.foot{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:var(--muted);z-index:4}.filelist{margin-top:8px}.danger-text{color:var(--red)}@media(min-width:620px){.grid.three{grid-template-columns:repeat(3,1fr)}}@media print{header,.tabs,.foot,.no-print,button{display:none!important}body{background:#fff}.wrap{max-width:none;padding:0}.card{box-shadow:none;border:0;padding:0}.item{break-inside:avoid}.photo-grid img{height:auto;max-height:230px;object-fit:contain}}
-</style>
+.tabs{display:none!important}.foot{display:none!important}body{padding-bottom:82px}header{padding-bottom:14px}.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce3ec;box-shadow:0 -3px 14px #172b4d12}.bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:0;padding:5px 2px;background:transparent;color:#66758a;font-size:10px;font-weight:600;border-radius:9px;min-width:0}.bottom-nav button.active{background:#eaf1f8;color:#172b4d}.nav-ico{font-size:19px;line-height:20px}.more-menu{position:fixed;right:10px;bottom:75px;z-index:21;width:min(270px,calc(100vw - 20px));padding:8px;background:#fff;border:1px solid #dce3ec;border-radius:14px;box-shadow:0 8px 30px #172b4d30}.more-menu button{display:block;width:100%;margin:2px 0;padding:12px;text-align:left;background:#fff;color:#172b4d;font-size:13px}.home-welcome{background:linear-gradient(135deg,#172b4d,#245887);color:#fff}.home-welcome h2{font-size:25px;margin:7px 0}.home-welcome .hint{color:#d8e4f2}.home-kicker{font-size:10px;letter-spacing:1.3px;color:#b8d2eb;font-weight:bold}.home-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.home-actions button{margin:0}.home-actions .secondary{background:#ffffff;color:#172b4d}.home-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:13px}.home-stat{background:#fff;border:1px solid #e8edf3;border-radius:12px;padding:12px 9px}.home-stat b{display:block;font-size:21px;color:#172b4d}.home-stat span{display:block;font-size:10px;color:#66758a;margin-top:4px}.home-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.home-section-head h2{margin:0}.home-object{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid #e8edf3}.home-object:first-child{border-top:0}.home-object-main{min-width:0;flex:1}.home-object-main b{display:block;overflow-wrap:anywhere}.home-object-main small{display:block;color:#66758a;margin-top:4px;font-size:11px}.home-object button{width:auto;flex:none;margin:0;padding:8px 10px;font-size:11px}.home-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.home-shortcuts button{margin:0;font-size:12px}@media(min-width:700px){.bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(760px,100%);border-left:1px solid #dce3ec;border-right:1px solid #dce3ec;border-radius:14px 14px 0 0}.more-menu{right:calc((100vw - min(760px,100vw))/2 + 10px)}}</style>
 </head>
 <body>
 <header><h1>МОЯ ПРИЁМКА</h1><p>Обследование квартир и индивидуальных жилых домов</p>
-<nav class="tabs no-print"><button type="button" class="active" data-tab="object" aria-controls="tab-object" aria-current="page">Объект</button><button type="button" data-tab="profile" aria-controls="tab-profile">Мой профиль</button><button type="button" data-tab="defect" aria-controls="tab-defect">Добавить дефект</button><button type="button" data-tab="list" aria-controls="tab-list">Дефекты</button><button type="button" data-tab="check" aria-controls="tab-check">Чек-лист</button><button type="button" data-tab="report" aria-controls="tab-report">Отчёт</button><button type="button" data-tab="data" aria-controls="tab-data">Данные</button></nav></header>
+</header>
 <main class="wrap">
-<div id="notice" class="status hidden"></div>
+<div id="notice" class="status hidden"></div><section id="tab-home">
+<div class="card home-welcome"><div class="home-kicker">РАБОЧЕЕ МЕСТО СПЕЦИАЛИСТА</div><h2>Моя Приёмка</h2><p class="hint">Обследования квартир и ИЖС — от первого замера до готового технического отчёта.</p><div class="home-actions"><button type="button" data-home-go="object">＋ Новая приёмка</button><button type="button" class="secondary" data-home-go="check">Продолжить осмотр</button></div></div>
+<div class="home-stats" id="homeStats"></div>
+<div class="card"><div class="home-section-head"><h2>Мои объекты</h2><button type="button" class="inline secondary" data-home-go="object">Все объекты</button></div><div id="homeObjects"></div></div>
+<div class="home-shortcuts"><button type="button" class="secondary" data-home-go="profile">Мой профиль и приборы</button><button type="button" class="secondary" data-home-go="report">Отчёты и заключения</button><button type="button" class="secondary" data-home-go="data">Резервная копия</button></div>
+</section>
+
 <section id="tab-object">
 <div class="card"><h2>Карточка объекта</h2>
 <label>Выбрать сохранённый объект</label><select id="objectSelect"><option value="">Новый объект</option></select>
@@ -127,7 +133,14 @@
 <div class="card"><h2>О приложении</h2><p class="muted">Моя Приёмка — мобильное приложение для фиксации результатов обследования квартир и ИЖС. Данные хранятся локально в памяти браузера на устройстве. Приложение не отправляет документы на сервер.</p></div>
 </section>
 </main>
-<div class="foot">Моя Приёмка · Локальное хранение данных на устройстве</div>
+<div class="more-menu hidden" id="moreMenu"><button type="button" data-more-go="defect">＋ Добавить недостаток</button><button type="button" data-more-go="report">Отчёт и заключение</button><button type="button" data-more-go="profile">Мой профиль и приборы</button><button type="button" data-more-go="data">Данные и резервная копия</button></div>
+<nav class="bottom-nav no-print" id="bottomNav" aria-label="Основная навигация">
+<button type="button" data-tab="home" class="active"><span class="nav-ico">⌂</span><span>Главная</span></button>
+<button type="button" data-tab="object"><span class="nav-ico">▤</span><span>Объекты</span></button>
+<button type="button" data-tab="check"><span class="nav-ico">☑</span><span>Осмотр</span></button>
+<button type="button" data-tab="list"><span class="nav-ico">▧</span><span>Дефекты</span></button>
+<button type="button" id="moreToggle" aria-expanded="false"><span class="nav-ico">•••</span><span>Ещё</span></button>
+</nav>
 <script>
 (function(){
 'use strict';
@@ -157,17 +170,18 @@ function normalizeRecord(o){
 }
 function active(){return records.find(x=>x.id===currentId);}
 function go(tab){
- const allowed=['object','profile','defect','list','check','report','data'];
+ const allowed=['home','object','profile','defect','list','check','report','data'];
  if(!allowed.includes(tab))return;
  const target=$('tab-'+tab);
  if(!target){notice('Раздел временно недоступен: '+tab);return;}
  document.querySelectorAll('main section[id^="tab-"]').forEach(x=>x.classList.add('hidden'));
  target.classList.remove('hidden');
- document.querySelectorAll('.tabs button[data-tab]').forEach(b=>{
+ document.querySelectorAll('.bottom-nav button[data-tab]').forEach(b=>{
   const selected=b.dataset.tab===tab;
   b.classList.toggle('active',selected);
   b.setAttribute('aria-current',selected?'page':'false');
  });
+ if(tab==='home')renderHome();
  if(tab==='profile'){renderProfessionalProfile();renderEquipment();}
  if(tab==='list')renderDefects();
  if(tab==='check')renderChecklist();
@@ -175,17 +189,40 @@ function go(tab){
  if(tab==='data')renderObjects();
  window.scrollTo({top:0,behavior:'instant'});
 }
-document.querySelector('.tabs').addEventListener('click',event=>{
+document.querySelector('.bottom-nav').addEventListener('click',event=>{
  const button=event.target.closest('button[data-tab]');
  if(!button)return;
  event.preventDefault();
  go(button.dataset.tab);
 });
+function renderHome(){
+ const totalDefects=records.reduce((n,o)=>n+(o.defects||[]).length,0);
+ const totalChecks=records.reduce((n,o)=>n+Object.keys(o.checks||{}).length,0);
+ $('homeStats').innerHTML='<div class="home-stat"><b>'+records.length+'</b><span>ОБЪЕКТОВ</span></div><div class="home-stat"><b>'+totalDefects+'</b><span>НЕДОСТАТКОВ</span></div><div class="home-stat"><b>'+totalChecks+'</b><span>ОТМЕТОК ЧЕК-ЛИСТА</span></div>';
+ $('homeObjects').innerHTML=records.length?records.slice().sort((a,b)=>(b.updatedAt||b.date||'').localeCompare(a.updatedAt||a.date||'')).map(o=>'<div class="home-object"><div class="home-object-main"><b>'+esc(o.address||'Объект без адреса')+'</b><small>'+esc(o.type||'Тип не указан')+' · '+(o.defects||[]).length+' недостатков · '+esc(o.date||'Дата не указана')+'</small></div><button type="button" data-open-home-object="'+esc(o.id)+'">Открыть</button></div>').join(''):'<p class="muted">Пока нет сохранённых объектов. Нажмите «Новая приёмка», чтобы создать первый.</p>';
+}
+$('tab-home').addEventListener('click',event=>{
+ const goButton=event.target.closest('[data-home-go]');
+ if(goButton){go(goButton.dataset.homeGo);return;}
+ const openButton=event.target.closest('[data-open-home-object]');
+ if(openButton){currentId=openButton.dataset.openHomeObject;const o=active();if(o)fillObjectForm(o);renderObject();go('object');}
+});
+$('moreToggle').addEventListener('click',()=>{
+ const menu=$('moreMenu');const opening=menu.classList.contains('hidden');menu.classList.toggle('hidden',!opening);$('moreToggle').setAttribute('aria-expanded',String(opening));
+});
+$('moreMenu').addEventListener('click',event=>{
+ const b=event.target.closest('[data-more-go]');if(!b)return;
+ $('moreMenu').classList.add('hidden');$('moreToggle').setAttribute('aria-expanded','false');go(b.dataset.moreGo);
+});
+document.addEventListener('click',event=>{
+ if(event.target.closest('#moreMenu')||event.target.closest('#moreToggle'))return;
+ $('moreMenu')?.classList.add('hidden');$('moreToggle')?.setAttribute('aria-expanded','false');
+});
 function clearObjectForm(){['objAddress','objClient','objPhone','objBuilder','objContract','objNotes'].forEach(id=>$(id).value='');$('objType').value='Квартира по ДДУ';$('objDate').value=today();}
 function fillObjectForm(o){$('objType').value=o.type||'Квартира по ДДУ';$('objDate').value=o.date||today();$('objAddress').value=o.address||'';$('objClient').value=o.client||'';$('objPhone').value=o.phone||'';$('objBuilder').value=o.builder||'';$('objContract').value=o.contract||'';$('objNotes').value=o.notes||'';}
 function renderObject(){const o=active();$('objectSelect').innerHTML='<option value="">Новый объект</option>'+records.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.address||'Без адреса')+' · '+esc(x.type)+'</option>').join('');$('objectSelect').value=currentId||'';$('objectSummary').innerHTML=o?'<b>'+esc(o.type)+'</b><p>'+esc(o.address)+'</p><p>Заказчик: '+esc(o.client||'—')+' · Дата: '+esc(o.date||'—')+'</p><span class="tag">Недостатков: '+(o.defects||[]).length+'</span><span class="tag">Документов: '+(o.docs||[]).length+'</span>':'Создайте или выберите объект.';renderDocs();}
 $('objectSelect').addEventListener('change',()=>{currentId=$('objectSelect').value;const o=active();if(o)fillObjectForm(o);else clearObjectForm();renderObject();});
-$('saveObject').addEventListener('click',async()=>{let o=active();if(!o){o={id:uid(),type:'',date:today(),address:'',client:'',phone:'',builder:'',contract:'',notes:'',docs:[],defects:[],checks:{}};records.unshift(o);currentId=o.id;}Object.assign(o,{type:$('objType').value,date:$('objDate').value,address:$('objAddress').value.trim(),client:$('objClient').value.trim(),phone:$('objPhone').value.trim(),builder:$('objBuilder').value.trim(),contract:$('objContract').value.trim(),notes:$('objNotes').value.trim()});await persist();renderObject();notice('Карточка объекта сохранена');});
+$('saveObject').addEventListener('click',async()=>{let o=active();if(!o){o={id:uid(),type:'',date:today(),address:'',client:'',phone:'',builder:'',contract:'',notes:'',docs:[],defects:[],checks:{}};records.unshift(o);currentId=o.id;}Object.assign(o,{type:$('objType').value,date:$('objDate').value,address:$('objAddress').value.trim(),client:$('objClient').value.trim(),phone:$('objPhone').value.trim(),builder:$('objBuilder').value.trim(),contract:$('objContract').value.trim(),notes:$('objNotes').value.trim()});await persist();renderObject();renderHome();notice('Карточка объекта сохранена');});
 function formatBytes(bytes){if(!Number.isFinite(bytes)||bytes<0)return '—';const units=['Б','КБ','МБ','ГБ'];let n=bytes,i=0;while(n>=1024&&i<units.length-1){n/=1024;i++;}return n.toLocaleString('ru-RU',{maximumFractionDigits:1})+' '+units[i];}
 async function updateStorageInfo(){
  const el=$('storageInfo'),protection=$('storageProtection');if(!el)return;
@@ -773,7 +810,7 @@ $('importData').onclick=async()=>{
 };
 function renderObjects(){$('objectsList').innerHTML=records.length?records.map(o=>'<div class="doc"><span><b>'+esc(o.address||'Без адреса')+'</b><br><span class="muted">'+esc(o.type)+' · '+(o.defects||[]).length+' недостатков</span></span><button class="inline danger" data-object-del="'+o.id+'">Удалить</button></div>').join(''):'<p class="muted">Сохранённых объектов пока нет.</p>';$('objectsList').querySelectorAll('[data-object-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Удалить объект вместе со всеми его данными?'))return;records=records.filter(o=>o.id!==b.dataset.objectDel);if(currentId===b.dataset.objectDel)currentId=records[0]?.id||'';await persist();if(active())fillObjectForm(active());else clearObjectForm();renderObject();renderObjects();notice('Объект удалён');});}
 async function persist(){try{await dbPut();}catch(e){notice('Не удалось сохранить данные. Возможно, не хватает памяти устройства. Сделайте резервную копию и удалите ненужные файлы.');throw e;}}
-async function init(){try{db=await openDB();const stored=await dbGet();records=Array.isArray(stored)?stored.map(normalizeRecord).filter(Boolean):[];normReferences=await dbGetNorms();if(!Array.isArray(normReferences))normReferences=[];equipmentRecords=await dbGetEquipment();if(!Array.isArray(equipmentRecords))equipmentRecords=[];professionalProfile=await dbGetProfile();if(!professionalProfile||typeof professionalProfile!=='object'||Array.isArray(professionalProfile))professionalProfile={};equipmentRecords=equipmentRecords.map(eq=>({...eq,history:Array.isArray(eq.history)?eq.history:[]}));renderNormReferences();renderEquipment();renderProfessionalProfile();const alerts=equipmentAlertText();if(alerts.length)notice('Внимание по приборам: '+alerts.join('; '));currentId=records[0]?.id||'';if(active())fillObjectForm(active());else clearObjectForm();renderObject();renderDefects();renderObjects();updateStorageInfo();}catch(e){notice('Не удалось открыть хранилище приложения. Проверьте настройки браузера.');}}
+async function init(){try{db=await openDB();const stored=await dbGet();records=Array.isArray(stored)?stored.map(normalizeRecord).filter(Boolean):[];normReferences=await dbGetNorms();if(!Array.isArray(normReferences))normReferences=[];equipmentRecords=await dbGetEquipment();if(!Array.isArray(equipmentRecords))equipmentRecords=[];professionalProfile=await dbGetProfile();if(!professionalProfile||typeof professionalProfile!=='object'||Array.isArray(professionalProfile))professionalProfile={};equipmentRecords=equipmentRecords.map(eq=>({...eq,history:Array.isArray(eq.history)?eq.history:[]}));renderNormReferences();renderEquipment();renderProfessionalProfile();const alerts=equipmentAlertText();if(alerts.length)notice('Внимание по приборам: '+alerts.join('; '));currentId=records[0]?.id||'';if(active())fillObjectForm(active());else clearObjectForm();renderObject();renderDefects();renderObjects();renderHome();updateStorageInfo();go('home');}catch(e){notice('Не удалось открыть хранилище приложения. Проверьте настройки браузера.');}}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 init();
 })();
