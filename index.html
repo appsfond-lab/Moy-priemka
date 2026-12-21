@@ -403,6 +403,14 @@ $('makeReport').onclick=()=>{
   return '<tr><td>'+(index+1)+'</td><td>'+esc(item.join(' — '))+'</td><td>'+esc(v.status||'Не проверено')+'</td><td>'+esc(v.note||'')+'</td><td>'+esc(v.instrument||'')+'</td></tr>';
  }).join('');
  const sourceDocs=(o.docs||[]).map((d,i)=>'<li>'+(i+1)+'. '+esc(d.name||'Документ')+' ('+Math.max(1,Math.round((d.size||0)/1024))+' КБ) — файл хранится в карточке объекта</li>').join('');
+ const checklistValues=CHECKLISTS[checklistKind].map((item,index)=>checks[checklistKind+'-'+index]||{});
+ const checkedCount=checklistValues.filter(v=>v.status&&v.status!=='Не проверено').length;
+ const issueCount=checklistValues.filter(v=>v.status==='Есть замечание').length;
+ const uncheckedCount=checklistValues.filter(v=>!v.status||v.status==='Не проверено').length;
+ const defectCount=(o.defects||[]).length;
+ const totalPhotos=(o.defects||[]).reduce((sum,d)=>sum+(Array.isArray(d.photos)?d.photos.length:0),0);
+ const totalCost=(o.defects||[]).reduce((sum,d)=>{const n=Number(String(d.cost||'').replace(/\\s/g,'').replace(',','.'));return sum+(Number.isFinite(n)&&n>0?n:0);},0);
+ const reportNumber='MP-'+String(o.date||today()).replace(/-/g,'')+'-'+String(o.id||'').slice(-6).toUpperCase();
  let photoNumber=0;
  const defectHtml=(o.defects||[]).map((d,i)=>{
   const photos=(d.photos||[]).map(p=>{
@@ -431,20 +439,20 @@ $('makeReport').onclick=()=>{
  const generated=now.toLocaleString('ru-RU');
  const doc='<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>'+esc(title)+'</title>'+
  '<style>'+
- '@page{size:A4;margin:16mm 14mm 18mm}*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#172b4d;line-height:1.45;margin:0}h1{font-size:21px;text-align:center;margin:0 0 18px}h2{font-size:16px;margin:22px 0 9px;border-bottom:1px solid #9aa8b8;padding-bottom:5px}h3{font-size:13px;margin:0 0 8px}p{margin:5px 0;overflow-wrap:anywhere}.meta{font-size:10px;color:#58677a;text-align:right;margin-bottom:12px}.summary{border:1px solid #b9c5d2;padding:10px;margin:12px 0}.defect{border-top:1px solid #9aa8b8;padding:12px 0;break-inside:avoid;page-break-inside:avoid}.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}figure{margin:3px;break-inside:avoid;page-break-inside:avoid}img{display:block;width:100%;max-height:210px;object-fit:contain}figcaption{font-size:10px;color:#58677a;margin-top:3px}table{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}td,th{border:1px solid #aeb9c6;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#edf1f5}.sign{margin-top:35px;break-inside:avoid}.small{font-size:10px;color:#58677a}.page-break{break-before:page;page-break-before:always}@media screen{body{max-width:850px;margin:20px auto;padding:0 18px}}'+
+ '@page{size:A4;margin:16mm 14mm 18mm}*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#172b4d;line-height:1.45;margin:0}h1{font-size:21px;text-align:center;margin:0 0 18px}h2{font-size:16px;margin:22px 0 9px;border-bottom:1px solid #9aa8b8;padding-bottom:5px}h3{font-size:13px;margin:0 0 8px}p{margin:5px 0;overflow-wrap:anywhere}.meta{font-size:10px;color:#58677a;text-align:right;margin-bottom:12px}.summary{border:1px solid #b9c5d2;padding:10px;margin:12px 0}.report-kicker{text-align:center;color:#58677a;font-size:10px;letter-spacing:1px;text-transform:uppercase}.report-number{font-size:10px;color:#58677a;text-align:center;margin:-10px 0 16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.stat{border:1px solid #c5ced8;padding:8px;text-align:center;break-inside:avoid}.stat b{display:block;font-size:17px}.stat span{font-size:9px;color:#58677a}.defect{border-top:1px solid #9aa8b8;padding:12px 0;break-inside:auto;page-break-inside:auto}.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}figure{margin:3px;break-inside:avoid;page-break-inside:avoid}img{display:block;width:100%;max-height:190px;object-fit:contain}figcaption{font-size:10px;color:#58677a;margin-top:3px}table{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}td,th{border:1px solid #aeb9c6;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#edf1f5}.sign{margin-top:35px;break-inside:avoid}.small{font-size:10px;color:#58677a}.page-break{break-before:page;page-break-before:always}@media screen{body{max-width:850px;margin:20px auto;padding:0 18px}}'+
  '</style></head><body>'+
- '<div class="meta">Документ сформирован: '+esc(generated)+'</div><h1>'+esc(title)+'</h1>'+
+ '<div class="report-kicker">Технический отчёт по результатам обследования</div><h1>'+esc(title)+'</h1><div class="report-number">Номер отчёта: '+esc(reportNumber)+' · Сформирован: '+esc(generated)+'</div>'+
  '<div class="summary"><p><b>Тип объекта:</b> '+esc(o.type||'—')+'</p><p><b>Адрес:</b> '+esc(o.address||'—')+'</p>'+
  '<p><b>Заказчик:</b> '+esc(o.client||'—')+'</p><p><b>Телефон:</b> '+esc(o.phone||'—')+'</p>'+
  '<p><b>Застройщик / подрядчик:</b> '+esc(o.builder||'—')+'</p><p><b>Договор:</b> '+esc(o.contract||'—')+'</p>'+
  '<p><b>Дата обследования:</b> '+esc(o.date||'—')+'</p><p><b>Дополнительная информация:</b> '+esc(o.notes||'—')+'</p></div>'+
- '<h2>1. Условия проведения обследования</h2><p>'+esc(conditions||'Условия проведения обследования отдельно не указаны.').replace(/\n/g,'<br>')+'</p>'+
- '<h2>2. Исходные документы</h2>'+(sourceDocs?'<ol>'+sourceDocs+'</ol>':'<p>Документы не прикреплены.</p>')+
+ '<h2>1. Краткая сводка обследования</h2><div class="stats">'+ '<div class="stat"><b>'+checkedCount+'/'+checklistValues.length+'</b><span>пунктов чек-листа обработано</span></div>'+ '<div class="stat"><b>'+issueCount+'</b><span>замечаний в чек-листе</span></div>'+ '<div class="stat"><b>'+uncheckedCount+'</b><span>пунктов не проверено</span></div>'+ '<div class="stat"><b>'+defectCount+'</b><span>зафиксировано недостатков</span></div>'+ '<div class="stat"><b>'+totalPhotos+'</b><span>фотографий</span></div>'+ '<div class="stat"><b>'+(totalCost?totalCost.toLocaleString('ru-RU')+' ₽':'—')+'</b><span>ориентировочная сумма устранения</span></div></div>'+ '<h2>2. Условия проведения обследования</h2><p>'+esc(conditions||'Условия проведения обследования отдельно не указаны.').replace(/\n/g,'<br>')+'</p>'+
+ '<h2>3. Исходные документы</h2>'+(sourceDocs?'<ol>'+sourceDocs+'</ol>':'<p>Документы не прикреплены.</p>')+
  '<p class="small">Перечень показывает наличие файлов в карточке объекта. Содержание приложенных файлов в этот отчёт автоматически не включается.</p>'+
- '<h2>3. Результаты чек-листа</h2><table><thead><tr><th style="width:5%">№</th><th style="width:34%">Контрольный пункт</th><th style="width:15%">Статус</th><th style="width:28%">Комментарий / замер</th><th style="width:18%">Прибор / метод</th></tr></thead><tbody>'+checkRows+'</tbody></table>'+
- '<h2>4. Ведомость выявленных недостатков ('+(o.defects||[]).length+')</h2>'+
+ '<h2>4. Результаты чек-листа</h2><table><thead><tr><th style="width:5%">№</th><th style="width:34%">Контрольный пункт</th><th style="width:15%">Статус</th><th style="width:28%">Комментарий / замер</th><th style="width:18%">Прибор / метод</th></tr></thead><tbody>'+checkRows+'</tbody></table>'+
+ '<h2>5. Ведомость выявленных недостатков ('+(o.defects||[]).length+')</h2>'+
  (defectHtml||'<p>Недостатки не зафиксированы.</p>')+
- '<h2>5. Итоговое заключение</h2><p>'+esc(conclusion||'Итоговое заключение не заполнено.').replace(/\n/g,'<br>')+'</p>'+
+ '<h2>6. Итоговое заключение</h2><p>'+esc(conclusion||'Итоговое заключение не заполнено.').replace(/\n/g,'<br>')+'</p>'+
  '<div class="sign"><p><b>Специалист:</b> '+esc(inspector||'Не указан')+'</p><p>Подпись: ______________________________</p><p>Дата: __________________</p></div>'+
  '<p class="small">Документ сформирован на основании сведений, внесённых в приложение. Нормативные и проектные основания, результаты измерений и выводы подлежат проверке специалистом перед подписанием и передачей заказчику.</p>'+
  '</body></html>';
