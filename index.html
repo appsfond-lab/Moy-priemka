@@ -339,7 +339,7 @@ $('makeReport').onclick=()=>{
    (d.measureParameter?'<p><b>Измеряемый параметр:</b> '+esc(d.measureParameter)+'</p>':'')+
    (d.measureBase?'<p><b>База измерения:</b> '+esc(d.measureBase)+'</p>':'')+
    (d.measureConditions?'<p><b>Условия измерения:</b> '+esc(d.measureConditions)+'</p>':'')+
-   +(d.measurements&&d.measurements.length?'<p><b>Точки измерения:</b></p><ol>'+d.measurements.map(p=>'<li>'+esc(p.value)+' '+esc(d.unit||'')+(p.note?' — '+esc(p.note):'')+'</li>').join('')+'</ol>':'')+
+   (d.measurements&&d.measurements.length?'<p><b>Точки измерения:</b></p><ol>'+d.measurements.map(p=>'<li>'+esc(p.value)+' '+esc(d.unit||'')+(p.note?' — '+esc(p.note):'')+'</li>').join('')+'</ol>':'')+
    (d.norm?'<p><b>Основание:</b> '+esc(d.norm)+'</p>':'')+
    (d.instrument?'<p><b>Измерительный прибор / метод:</b> '+esc(d.instrument)+'</p>':'')+
    (d.recommendation?'<p><b>Рекомендация:</b> '+esc(d.recommendation)+'</p>':'')+
