@@ -91,6 +91,7 @@ function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open
 function dbGet(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).get(KEY);r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
 function dbGetNorms(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).get('norm-library-v1');r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
 function dbPutNorms(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(normReferences,'norm-library-v1');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+function dbPutAll(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);store.put(records,KEY);store.put(normReferences,'norm-library-v1');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Транзакция отменена'));});}
 function dbPut(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(records,KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
 function notice(msg){$('notice').textContent=msg;$('notice').classList.remove('hidden');setTimeout(()=>$('notice').classList.add('hidden'),3200);}
 function normalizeRecord(o){
@@ -356,7 +357,7 @@ $('importData').onclick=async()=>{
   if(incoming.some(x=>!x||typeof x!=='object'||Array.isArray(x)||typeof x.id!=='string'||!x.id.trim()))throw new Error('Некорректная карточка объекта');
   const ids=incoming.map(x=>x.id);
   if(new Set(ids).size!==ids.length)throw new Error('В копии есть повторяющиеся ID объектов');
-  const incomingNorms=Array.isArray(data.normReferences)?data.normReferences:[];
+  const incomingNorms=Array.isArray(data.normReferences)?data.normReferences:normReferences.slice();
   if(incomingNorms.some(x=>!x||typeof x!=='object'||typeof x.id!=='string'||typeof x.code!=='string'||typeof x.title!=='string'))throw new Error('Некорректный справочник оснований');
   if(new Set(incomingNorms.map(x=>x.id)).size!==incomingNorms.length)throw new Error('Повторяющиеся ID в справочнике');
   const prepared=incoming.map(x=>{
@@ -370,7 +371,7 @@ $('importData').onclick=async()=>{
   const photoCount=prepared.reduce((sum,o)=>sum+o.defects.reduce((n,d)=>n+d.photos.length,0),0);
   if(!confirm('В копии объектов: '+prepared.length+'. Фотографий: '+photoCount+'. Импорт полностью заменит текущие данные. Перед импортом убедитесь, что у вас есть отдельная резервная копия. Продолжить?'))return;
   records=prepared;normReferences=incomingNorms;currentId=records[0]?.id||'';
-  try{await persist();await dbPutNorms();}catch(saveError){records=oldRecords;normReferences=oldNormReferences;currentId=oldId;await dbPutNorms();throw saveError;}
+  try{await dbPutAll();}catch(saveError){records=oldRecords;normReferences=oldNormReferences;currentId=oldId;throw saveError;}
   if(active())fillObjectForm(active());else clearObjectForm();
   renderObject();renderDefects();renderObjects();renderChecklist();renderNormReferences();
   $('importInput').value='';
