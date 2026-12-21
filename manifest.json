@@ -1,0 +1,13 @@
+
+{
+  "name": "Моя Приёмка",
+  "short_name": "Приёмка",
+  "description": "Приложение для обследования квартир и ИЖС",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f4f8",
+  "theme_color": "#172b4d",
+  "lang": "ru"
+}
