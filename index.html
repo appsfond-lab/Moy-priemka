@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172b4d">
+<title>Моя Приёмка</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f4f8;color:#172b4d}
+header{background:#172b4d;color:white;padding:22px 18px}
+h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;color:#dce5f2}
+main{padding:16px;max-width:650px;margin:auto}
+.card{background:white;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0000000d}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:14px;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd4df;border-radius:9px;font-size:16px;background:white}
+textarea{min-height:75px}
+button{border:0;border-radius:9px;padding:13px 15px;background:#1769aa;color:white;font-size:15px;margin-top:10px;width:100%}
+button.secondary{background:#e8eef5;color:#172b4d}
+.item{border-top:1px solid #e4e9ef;padding:12px 0}
+.small{font-size:13px;color:#637187}
+.photo{width:100%;max-height:230px;object-fit:contain;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+<h1>МОЯ ПРИЁМКА</h1>
+<p>Профессиональное обследование недвижимости</p>
+</header>
+<main>
+<section class="card">
+<h2>Новый объект</h2>
+<label>Тип объекта</label>
+<select id="type">
+<option>Квартира по ДДУ</option>
+<option>Индивидуальный жилой дом (ИЖС)</option>
+</select>
+<label>Адрес объекта</label>
+<input id="address" placeholder="Укажите адрес">
+<label>Заказчик</label>
+<input id="client" placeholder="ФИО заказчика">
+<button onclick="createObject()">Создать объект</button>
+</section>
+
+<section class="card">
+<h2>Текущий объект</h2>
+<div id="current">Объект ещё не создан</div>
+</section>
+
+<section class="card">
+<h2>Фиксация дефекта</h2>
+<label>Помещение</label>
+<input id="room" placeholder="Например: гостиная">
+<label>Конструкция или элемент</label>
+<input id="element" placeholder="Например: стена">
+<label>Описание недостатка и замер</label>
+<textarea id="description" placeholder="Например: отклонение стены от вертикали 40 мм"></textarea>
+<button class="secondary" onclick="voice()">🎙 Надиктовать дефект</button>
+<label>Фотография дефекта</label>
+<input id="photo" type="file" accept="image/*" capture="environment">
+<button onclick="addDefect()">Сохранить дефект</button>
+</section>
+
+<section class="card">
+<h2>Зафиксированные дефекты</h2>
+<div id="defects">Пока нет записей</div>
+</section>
+
+<section class="card">
+<h2>Отчёт</h2>
+<p class="small">Сформируйте предварительный отчёт с фотографиями и описаниями.</p>
+<button onclick="report()">Сформировать отчёт / PDF</button>
+</section>
+</main>
+<script>
+let objectData=null;
+let defects=[];
+let photoData="";
+
+document.getElementById("photo").addEventListener("change",function(e){
+ const file=e.target.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>photoData=reader.result;
+ reader.readAsDataURL(file);
+});
+
+function save(){
+ localStorage.setItem("moyaObject",JSON.stringify(objectData));
+ localStorage.setItem("moyaDefects",JSON.stringify(defects));
+}
+function load(){
+ try{
+ objectData=JSON.parse(localStorage.getItem("moyaObject"));
+ defects=JSON.parse(localStorage.getItem("moyaDefects"))||[];
+ }catch(e){objectData=null;defects=[]}
+ showObject();showDefects();
+}
+function createObject(){
+ objectData={
+ type:document.getElementById("type").value,
+ address:document.getElementById("address").value,
+ client:document.getElementById("client").value
+ };
+ save();showObject();
+}
+function showObject(){
+ document.getElementById("current").innerHTML=objectData?
+ "<b>"+escapeHtml(objectData.type)+"</b><p>"+escapeHtml(objectData.address)+"</p><p>"+escapeHtml(objectData.client)+"</p>":
+ "Объект ещё не создан";
+}
+function addDefect(){
+ if(!objectData){alert("Сначала создайте объект");return}
+ const room=document.getElementById("room").value;
+ const element=document.getElementById("element").value;
+ const description=document.getElementById("description").value;
+ if(!description){alert("Введите описание дефекта");return}
+ defects.push({room,element,description,photo:photoData});
+ photoData="";
+ document.getElementById("photo").value="";
+ document.getElementById("description").value="";
+ save();showDefects();
+}
+function showDefects(){
+ const el=document.getElementById("defects");
+ if(!defects.length){el.textContent="Пока нет записей";return}
+ el.innerHTML=defects.map((d,i)=>
+ '<div class="item"><b>Дефект №'+(i+1)+'</b><p>'+escapeHtml(d.room)+' — '+escapeHtml(d.element)+'</p><p>'+escapeHtml(d.description)+'</p>'+
+ (d.photo?'<img class="photo" src="'+d.photo+'">':'')+'</div>'
+ ).join("");
+}
+function escapeHtml(s){
+ return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function voice(){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){alert("Голосовой ввод зависит от поддержки браузера. Используйте клавиатуру с голосовым вводом.");return}
+ const rec=new Speech();rec.lang="ru-RU";
+ rec.onresult=e=>document.getElementById("description").value=e.results[0][0].transcript;
+ rec.start();
+}
+function report(){
+ if(!objectData){alert("Сначала создайте объект");return}
+ const w=window.open("","_blank");
+ if(!w){alert("Разрешите всплывающие окна для печати отчёта");return}
+ w.document.write("<html><head><meta charset='UTF-8'><title>Отчёт — Моя Приёмка</title><style>body{font-family:Arial;padding:25px}img{max-width:100%;max-height:300px}section{border-bottom:1px solid #ccc;padding:12px 0}</style></head><body>");
+ w.document.write("<h1>Отчёт обследования</h1><p>"+escapeHtml(objectData.type)+"</p><p>Адрес: "+escapeHtml(objectData.address)+"</p><p>Заказчик: "+escapeHtml(objectData.client)+"</p>");
+ defects.forEach((d,i)=>{
+ w.document.write("<section><h3>Дефект №"+(i+1)+"</h3><p>"+escapeHtml(d.room)+" — "+escapeHtml(d.element)+"</p><p>"+escapeHtml(d.description)+"</p>"+(d.photo?"<img src='"+d.photo+"'>":"")+"</section>");
+ });
+ w.document.write("</body></html>");w.document.close();w.print();
+}
+load();
+</script>
+</body>
+</html>
