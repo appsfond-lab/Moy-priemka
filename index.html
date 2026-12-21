@@ -168,13 +168,14 @@ $('makeReport').onclick=()=>{
  const w=window.open('','_blank');
  if(!w){notice('Разрешите всплывающие окна для формирования PDF');return;}
  const checks=o.checks||{};
- const checkRows=Object.entries(checks).map(([key,v])=>{
-  const parts=key.split('-');
-  const kind=parts.slice(0,-1).join('-');
-  const idx=Number(parts[parts.length-1]);
-  const label=CHECKLISTS[kind]?.[idx]?.join(' — ')||key;
+ const checklistKind=(o.type||'').includes('жилой дом')?'house':'apartment';
+ const checkRows=CHECKLISTS[checklistKind].map((item,index)=>{
+  const key=checklistKind+'-'+index;
+  const v=checks[key]||{};
+  const label=item.join(' — ');
   return '<tr><td>'+esc(label)+'</td><td>'+esc(v.status||'Не проверено')+'</td><td>'+esc(v.note||'')+'</td></tr>';
  }).join('');
+ const sourceDocs=(o.docs||[]).map(d=>'<li>'+esc(d.name||'Документ')+' ('+Math.max(1,Math.round((d.size||0)/1024))+' КБ)</li>').join('');
  const defectHtml=(o.defects||[]).map((d,i)=>{
   const photos=(d.photos||[]).map(p=>'<figure><img src="'+p.data+'"><figcaption>'+esc(p.name||'Фотофиксация')+'</figcaption></figure>').join('');
   return '<section><h3>Недостаток №'+(i+1)+': '+esc(d.element)+'</h3>'+
@@ -195,6 +196,7 @@ $('makeReport').onclick=()=>{
  '<p><b>Заказчик:</b> '+esc(o.client)+'</p><p><b>Телефон:</b> '+esc(o.phone)+'</p>'+
  '<p><b>Застройщик / подрядчик:</b> '+esc(o.builder)+'</p><p><b>Договор:</b> '+esc(o.contract)+'</p>'+
  '<p><b>Дата обследования:</b> '+esc(o.date)+'</p><p><b>Дополнительная информация:</b> '+esc(o.notes)+'</p>'+
+ '<h2>Исходные документы</h2>'+(sourceDocs?'<ul>'+sourceDocs+'</ul>':'<p>Документы не прикреплены.</p>')+
  '<h2>Чек-лист обследования</h2><table><tr><th>Пункт</th><th>Статус</th><th>Комментарий / замер</th></tr>'+checkRows+'</table>'+
  '<h2>Выявленные недостатки ('+(o.defects||[]).length+')</h2>'+
  (defectHtml||'<p>Недостатки не зафиксированы.</p>')+
