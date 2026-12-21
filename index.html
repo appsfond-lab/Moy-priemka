@@ -611,9 +611,14 @@ $('makeReport').onclick=()=>{const audit=collectReportQualityIssues();renderRepo
  };
  const houseProfileLabels={storeys:'Этажность',foundation:'Тип фундамента',walls:'Материал наружных стен',floors:'Тип перекрытий',roof:'Тип крыши',attic:'Чердачное пространство',heating:'Отопление',water:'Водоснабжение',sewer:'Канализация',ventilation:'Вентиляция',electricity:'Электроснабжение'};
  const houseProfile=o.houseProfile||{};
- const houseProfileHtml=checklistKind==='house'?'<h2>Характеристики дома по данным карточки</h2><table><tbody>'+Object.entries(houseProfileLabels).map(([key,label])=>'<tr><th>'+esc(label)+'</th><td>'+esc(houseProfile[key]||'Не указано')+'</td></tr>').join('')+'</tbody></table><p class="small">Характеристики внесены пользователем приложения. Они не подтверждают фактическое устройство конструкций и должны быть сверены с объектом и проектной документацией.</p>':'';
+ const apartmentProfile=o.apartmentProfile||{};
+ const apartmentProfileLabels={floor:'Этаж расположения',finish:'Состояние отделки',balcony:'Балкон / лоджия',heating:'Отопление',water:'Водоснабжение',sewer:'Канализация',ventilation:'Вентиляция',windows:'Остекление'};
+ const profileLabels=checklistKind==='house'?houseProfileLabels:apartmentProfileLabels;
+ const profileData=checklistKind==='house'?houseProfile:apartmentProfile;
+ const profileTitle=checklistKind==='house'?'Характеристики дома по данным карточки':'Характеристики квартиры по данным карточки';
+ const houseProfileHtml='<h2>'+profileTitle+'</h2><table><tbody>'+Object.entries(profileLabels).map(([key,label])=>'<tr><th>'+esc(label)+'</th><td>'+esc(profileData[key]||'Не указано')+'</td></tr>').join('')+'</tbody></table><p class="small">Характеристики внесены пользователем приложения. Они не подтверждают фактическое устройство объекта и должны быть сверены с объектом и исходной документацией.</p>';
  const checkRows=CHECKLISTS[checklistKind].map((item,index)=>{
-  const key=checklistKind+'-'+index,v=checks[key]||{},applicability=checklistKind==='house'?houseChecklistApplicability(item,houseProfile):'applicable';
+  const key=checklistKind+'-'+index,v=checks[key]||{},applicability=checklistKind==='house'?houseChecklistApplicability(item,houseProfile):apartmentChecklistApplicability(item,apartmentProfile);
   const applicabilityText=applicability==='excluded'?'Не относится по указанным параметрам объекта':applicability==='review'?'Требует уточнения по конструкции':'';
   return '<tr><td>'+(index+1)+'</td><td>'+esc(item.join(' — '))+(applicabilityText?'<p class="small"><b>'+esc(applicabilityText)+'</b></p>':'')+'</td><td>'+esc(v.status||'Не проверено')+'</td><td>'+esc(v.note||'')+'</td><td>'+esc(v.instrument||'')+'</td></tr>';
  }).join('');
