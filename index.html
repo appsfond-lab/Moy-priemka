@@ -669,7 +669,7 @@ function checklistEntriesByRoom(o,kind){
  return rooms.flatMap((room,roomIndex)=>items.map((item,index)=>({room,key:kind+'-'+index,item,value:(byRoom[room]||(!hasRoomData&&hasLegacy&&roomIndex===0?legacy:{}))[kind+'-'+index]||{}})));
 }
 function checklistItemBelongsToRoom(item,room,kind){
- const category=String(item?.[0]||''),name=String(room||'').toLocaleLowerCase('ru');
+ const category=String(item?.[0]||'').toLocaleLowerCase('ru'),name=String(room||'').toLocaleLowerCase('ru');
  if(kind==='house'){
   const rules=[
    [/участок|водоотвод/,['участок']],
