@@ -1,166 +1,109 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172b4d"><link rel="manifest" href="./manifest.json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172b4d">
+<link rel="manifest" href="./manifest.json">
 <title>Моя Приёмка</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f4f8;color:#172b4d}
-header{background:#172b4d;color:white;padding:22px 18px}
-h1{margin:0;font-size:25px}
-header p{margin:7px 0 0;color:#dce5f2}
-main{padding:16px;max-width:650px;margin:auto}
-.card{background:white;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0000000d}
-h2{font-size:18px;margin:0 0 14px}
-label{display:block;font-size:14px;margin:12px 0 6px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ccd4df;border-radius:9px;font-size:16px;background:white}
-textarea{min-height:75px}
-button{border:0;border-radius:9px;padding:13px 15px;background:#1769aa;color:white;font-size:15px;margin-top:10px;width:100%}
-button.secondary{background:#e8eef5;color:#172b4d}
-.item{border-top:1px solid #e4e9ef;padding:12px 0}
-.small{font-size:13px;color:#637187}
-.photo{width:100%;max-height:230px;object-fit:contain;margin-top:8px}
+:root{--navy:#172b4d;--blue:#1769aa;--bg:#f1f4f8;--line:#dce3ec;--muted:#66758a;--green:#16845b;--red:#b83b45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1b2b43;font:15px Arial,sans-serif}header{background:var(--navy);color:#fff;padding:19px 16px 15px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}header h1{font-size:22px;margin:0}header p{font-size:12px;color:#cbd7e8;margin:5px 0 0}.wrap{max-width:760px;margin:auto;padding:14px 13px 90px}.tabs{display:flex;gap:7px;overflow:auto;padding:10px 0 2px;max-width:760px;margin:auto}.tabs button{white-space:nowrap;width:auto;margin:0;padding:10px 13px;background:#ffffff20;color:#fff;border:1px solid #ffffff35;font-size:13px}.tabs button.active{background:#fff;color:var(--navy)}.card{background:#fff;border:1px solid #e8edf3;border-radius:15px;padding:16px;margin:0 0 13px;box-shadow:0 3px 12px #172b4d0a}.card h2{font-size:18px;margin:0 0 13px}.card h3{font-size:15px;margin:16px 0 8px}label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px;color:#34445b}input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:12px;font:16px Arial;background:#fff;color:#172b4d}textarea{min-height:84px;resize:vertical}input[type=file]{font-size:13px;padding:9px}input[type=checkbox]{width:auto}button{border:0;border-radius:10px;background:var(--blue);color:#fff;padding:13px 15px;font-size:15px;font-weight:600;width:100%;margin-top:10px;cursor:pointer}button.secondary{background:#e8eef5;color:var(--navy)}button.danger{background:#fff0f0;color:var(--red)}button.inline{width:auto;padding:8px 11px;margin:5px 5px 0 0;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.muted,.hint{color:var(--muted);font-size:12px;line-height:1.45}.hidden{display:none!important}.item{border-top:1px solid var(--line);padding:13px 0}.item:first-child{border-top:0}.tag{display:inline-block;background:#eaf1f8;color:#284b70;padding:4px 8px;border-radius:20px;font-size:11px;margin:2px}.photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:8px}.photo-grid img{width:100%;height:145px;object-fit:cover;border-radius:8px}.doc{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.doc a{color:var(--blue);overflow-wrap:anywhere}.actions{display:flex;flex-wrap:wrap;gap:6px}.actions button{width:auto;flex:1;min-width:110px}.empty{text-align:center;color:var(--muted);padding:22px 8px}.status{background:#e8f5ef;color:#176b4b;padding:9px 11px;border-radius:9px;font-size:12px;margin-bottom:12px}.measure{display:grid;grid-template-columns:1fr 100px;gap:8px}.foot{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:var(--muted);z-index:4}.filelist{margin-top:8px}.danger-text{color:var(--red)}@media(min-width:620px){.grid.three{grid-template-columns:repeat(3,1fr)}}@media print{header,.tabs,.foot,.no-print,button{display:none!important}body{background:#fff}.wrap{max-width:none;padding:0}.card{box-shadow:none;border:0;padding:0}.item{break-inside:avoid}.photo-grid img{height:auto;max-height:230px;object-fit:contain}}
 </style>
 </head>
 <body>
-<header>
-<h1>МОЯ ПРИЁМКА</h1>
-<p>Профессиональное обследование недвижимости</p>
-</header>
-<main>
-<section class="card">
-<h2>Новый объект</h2>
-<label>Тип объекта</label>
-<select id="type">
-<option>Квартира по ДДУ</option>
-<option>Индивидуальный жилой дом (ИЖС)</option>
-</select>
-<label>Адрес объекта</label>
-<input id="address" placeholder="Укажите адрес">
-<label>Заказчик</label>
-<input id="client" placeholder="ФИО заказчика">
-<button onclick="createObject()">Создать объект</button>
+<header><h1>МОЯ ПРИЁМКА</h1><p>Обследование квартир и индивидуальных жилых домов</p>
+<nav class="tabs no-print"><button class="active" data-tab="object">Объект</button><button data-tab="defect">Добавить дефект</button><button data-tab="list">Дефекты</button><button data-tab="report">Отчёт</button><button data-tab="data">Данные</button></nav></header>
+<main class="wrap">
+<div id="notice" class="status hidden"></div>
+<section id="tab-object">
+<div class="card"><h2>Карточка объекта</h2>
+<label>Выбрать сохранённый объект</label><select id="objectSelect"><option value="">Новый объект</option></select>
+<div class="grid"><div><label>Тип объекта</label><select id="objType"><option>Квартира по ДДУ</option><option>Индивидуальный жилой дом (ИЖС)</option><option>Иное помещение</option></select></div><div><label>Дата обследования</label><input id="objDate" type="date"></div></div>
+<label>Адрес объекта</label><input id="objAddress" placeholder="Город, улица, дом, квартира">
+<div class="grid"><div><label>Заказчик / ФИО</label><input id="objClient" placeholder="ФИО заказчика"></div><div><label>Телефон заказчика</label><input id="objPhone" placeholder="+7"></div></div>
+<div class="grid"><div><label>Застройщик / подрядчик</label><input id="objBuilder" placeholder="Наименование"></div><div><label>Номер договора / ДДУ</label><input id="objContract" placeholder="Номер и дата"></div></div>
+<label>Дополнительная информация</label><textarea id="objNotes" placeholder="Этаж, номер квартиры, площадь, особенности объекта и т. п."></textarea>
+<button id="saveObject">Сохранить карточку объекта</button><p class="hint">Данные сохраняются на этом устройстве. Для переноса на другой телефон используйте резервную копию во вкладке «Данные».</p>
+</div>
+<div class="card"><h2>Документы объекта</h2><p class="hint">Загрузите ДДУ, проект дома, планы, спецификации, технические документы и другие материалы. Файлы будут прикреплены к выбранному объекту.</p>
+<label>Добавить документы (PDF, изображения, DOC и другие файлы)</label><input id="docsInput" type="file" multiple>
+<div id="docsList" class="filelist"></div></div>
+<div class="card"><h2>Текущий объект</h2><div id="objectSummary" class="muted">Создайте или выберите объект.</div></div>
 </section>
-
-<section class="card">
-<h2>Текущий объект</h2>
-<div id="current">Объект ещё не создан</div>
+<section id="tab-defect" class="hidden">
+<div class="card"><h2 id="defectHeading">Фиксация недостатка</h2><p class="hint">Заполняйте измерения и описание по фактическим результатам обследования. Нормативное основание вносится вручную, чтобы не подставлять непроверенные ссылки на нормы.</p>
+<input id="editDefectId" type="hidden">
+<div class="grid"><div><label>Помещение / зона</label><input id="dRoom" placeholder="Например: гостиная, кровля"></div><div><label>Конструкция / элемент</label><input id="dElement" placeholder="Стена, окно, стропила"></div></div>
+<label>Категория</label><select id="dCategory"><option>Геометрия и отделка</option><option>Полы и стяжка</option><option>Стены и перегородки</option><option>Окна и двери</option><option>Отопление и водоснабжение</option><option>Вентиляция</option><option>Электрика</option><option>Кровля и чердак</option><option>Фундамент и конструкции</option><option>Фасад и отмостка</option><option>Теплотехнические показатели</option><option>Иное</option></select>
+<label>Описание недостатка</label><textarea id="dDescription" placeholder="Что обнаружено, где именно, при каких условиях..."></textarea>
+<div class="grid three"><div><label>Фактическое значение</label><input id="dValue" placeholder="Например, 40"></div><div><label>Единица</label><select id="dUnit"><option>мм</option><option>см</option><option>°C</option><option>%</option><option>м²</option><option>м</option><option>л/с</option><option>дБ</option><option>другое</option></select></div><div><label>Норматив / проектное значение</label><input id="dNormValue" placeholder="Если применимо"></div></div>
+<label>Нормативное или проектное основание</label><input id="dNorm" placeholder="Документ, пункт, лист проекта — при наличии">
+<div class="grid"><div><label>Серьёзность</label><select id="dSeverity"><option>Обычный</option><option>Существенный</option><option>Критический</option><option>Требует дополнительной проверки</option></select></div><div><label>Ориентировочная стоимость устранения, ₽</label><input id="dCost" type="number" min="0" step="1" placeholder="0"></div></div>
+<label>Рекомендация по устранению</label><textarea id="dRecommendation" placeholder="Что необходимо выполнить для устранения"></textarea>
+<label>Фотографии недостатка (можно несколько)</label><input id="photosInput" type="file" accept="image/*" capture="environment" multiple>
+<div id="photoPreview" class="photo-grid"></div>
+<div class="actions"><button id="voiceBtn" class="secondary">🎙 Надиктовать описание</button><button id="saveDefect">Сохранить недостаток</button></div><button id="cancelEdit" class="secondary hidden">Отменить редактирование</button>
+</div>
 </section>
-
-<section class="card">
-<h2>Фиксация дефекта</h2>
-<label>Помещение</label>
-<input id="room" placeholder="Например: гостиная">
-<label>Конструкция или элемент</label>
-<input id="element" placeholder="Например: стена">
-<label>Описание недостатка и замер</label>
-<textarea id="description" placeholder="Например: отклонение стены от вертикали 40 мм"></textarea>
-<button class="secondary" onclick="voice()">🎙 Надиктовать дефект</button>
-<label>Фотография дефекта</label>
-<input id="photo" type="file" accept="image/*" capture="environment">
-<button onclick="addDefect()">Сохранить дефект</button>
-</section>
-
-<section class="card">
-<h2>Зафиксированные дефекты</h2>
-<div id="defects">Пока нет записей</div>
-</section>
-
-<section class="card">
-<h2>Отчёт</h2>
-<p class="small">Сформируйте предварительный отчёт с фотографиями и описаниями.</p>
-<button onclick="report()">Сформировать отчёт / PDF</button>
+<section id="tab-list" class="hidden"><div class="card"><h2>Ведомость недостатков</h2><div id="defectCount" class="muted"></div><div id="defectsList"></div></div></section>
+<section id="tab-report" class="hidden">
+<div class="card"><h2>Формирование отчёта</h2><p class="hint">Сформируйте документ для печати или сохранения в PDF. В него попадут сведения об объекте, перечень недостатков, замеры, рекомендации и фотографии.</p>
+<label>Название документа</label><select id="reportTitle"><option>Отчёт по результатам обследования</option><option>Ведомость выявленных недостатков</option><option>Заключение по результатам обследования</option><option>Акт осмотра объекта</option></select>
+<label>Итоговое заключение / общие замечания</label><textarea id="reportConclusion" placeholder="Общие выводы по результатам обследования..."></textarea>
+<label>Специалист, проводивший обследование</label><input id="inspector" placeholder="ФИО специалиста">
+<button id="makeReport">Открыть документ для печати / PDF</button><p class="hint">В системном окне печати выберите «Сохранить как PDF». Формулировки и выводы документа необходимо проверить перед передачей заказчику.</p>
+</div></section>
+<section id="tab-data" class="hidden">
+<div class="card"><h2>Резервная копия</h2><p class="hint">Экспорт сохранит карточки объектов, документы, дефекты и фотографии в один JSON-файл. Храните копию отдельно от телефона.</p><button id="exportData">Скачать резервную копию</button>
+<label>Восстановить данные из резервной копии</label><input id="importInput" type="file" accept=".json,application/json"><button id="importData" class="secondary">Импортировать копию</button></div>
+<div class="card"><h2>Управление объектами</h2><div id="objectsList"></div><p class="hint danger-text">Удаление объекта удалит его документы, фотографии и все записи недостатков. Перед удалением сделайте резервную копию.</p></div>
+<div class="card"><h2>О приложении</h2><p class="muted">Моя Приёмка — мобильное приложение для фиксации результатов обследования квартир и ИЖС. Данные хранятся локально в памяти браузера на устройстве. Приложение не отправляет документы на сервер.</p></div>
 </section>
 </main>
+<div class="foot">Моя Приёмка · Локальное хранение данных на устройстве</div>
 <script>
-let objectData=null;
-let defects=[];
-let photoData="";
-
-document.getElementById("photo").addEventListener("change",function(e){
- const file=e.target.files[0];
- if(!file)return;
- const reader=new FileReader();
- reader.onload=()=>photoData=reader.result;
- reader.readAsDataURL(file);
-});
-
-function save(){
- localStorage.setItem("moyaObject",JSON.stringify(objectData));
- localStorage.setItem("moyaDefects",JSON.stringify(defects));
-}
-function load(){
- try{
- objectData=JSON.parse(localStorage.getItem("moyaObject"));
- defects=JSON.parse(localStorage.getItem("moyaDefects"))||[];
- }catch(e){objectData=null;defects=[]}
- showObject();showDefects();
-}
-function createObject(){
- objectData={
- type:document.getElementById("type").value,
- address:document.getElementById("address").value,
- client:document.getElementById("client").value
- };
- save();showObject();
-}
-function showObject(){
- document.getElementById("current").innerHTML=objectData?
- "<b>"+escapeHtml(objectData.type)+"</b><p>"+escapeHtml(objectData.address)+"</p><p>"+escapeHtml(objectData.client)+"</p>":
- "Объект ещё не создан";
-}
-function addDefect(){
- if(!objectData){alert("Сначала создайте объект");return}
- const room=document.getElementById("room").value;
- const element=document.getElementById("element").value;
- const description=document.getElementById("description").value;
- if(!description){alert("Введите описание дефекта");return}
- defects.push({room,element,description,photo:photoData});
- photoData="";
- document.getElementById("photo").value="";
- document.getElementById("description").value="";
- save();showDefects();
-}
-function showDefects(){
- const el=document.getElementById("defects");
- if(!defects.length){el.textContent="Пока нет записей";return}
- el.innerHTML=defects.map((d,i)=>
- '<div class="item"><b>Дефект №'+(i+1)+'</b><p>'+escapeHtml(d.room)+' — '+escapeHtml(d.element)+'</p><p>'+escapeHtml(d.description)+'</p>'+
- (d.photo?'<img class="photo" src="'+d.photo+'">':'')+'</div>'
- ).join("");
-}
-function escapeHtml(s){
- return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function voice(){
- const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){alert("Голосовой ввод зависит от поддержки браузера. Используйте клавиатуру с голосовым вводом.");return}
- const rec=new Speech();rec.lang="ru-RU";
- rec.onresult=e=>document.getElementById("description").value=e.results[0][0].transcript;
- rec.start();
-}
-function report(){
- if(!objectData){alert("Сначала создайте объект");return}
- const w=window.open("","_blank");
- if(!w){alert("Разрешите всплывающие окна для печати отчёта");return}
- w.document.write("<html><head><meta charset='UTF-8'><title>Отчёт — Моя Приёмка</title><style>body{font-family:Arial;padding:25px}img{max-width:100%;max-height:300px}section{border-bottom:1px solid #ccc;padding:12px 0}</style></head><body>");
- w.document.write("<h1>Отчёт обследования</h1><p>"+escapeHtml(objectData.type)+"</p><p>Адрес: "+escapeHtml(objectData.address)+"</p><p>Заказчик: "+escapeHtml(objectData.client)+"</p>");
- defects.forEach((d,i)=>{
- w.document.write("<section><h3>Дефект №"+(i+1)+"</h3><p>"+escapeHtml(d.room)+" — "+escapeHtml(d.element)+"</p><p>"+escapeHtml(d.description)+"</p>"+(d.photo?"<img src='"+d.photo+"'>":"")+"</section>");
- });
- w.document.write("</body></html>");w.document.close();w.print();
-}
-load();
+(function(){
+'use strict';
+const DB_NAME='moya-priemka-db', STORE='app', KEY='records-v2';
+let records=[],currentId='',pendingPhotos=[],pendingDocs=[],db;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const today=()=>new Date().toISOString().slice(0,10);
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function dbGet(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).get(KEY);r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
+function dbPut(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(records,KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+function notice(msg){$('notice').textContent=msg;$('notice').classList.remove('hidden');setTimeout(()=>$('notice').classList.add('hidden'),3200);}
+function active(){return records.find(x=>x.id===currentId);}
+function go(tab){document.querySelectorAll('[id^="tab-"]').forEach(x=>x.classList.add('hidden'));$('tab-'+tab).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='list')renderDefects();if(tab==='object')renderObject();if(tab==='data')renderObjects();}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+function clearObjectForm(){['objAddress','objClient','objPhone','objBuilder','objContract','objNotes'].forEach(id=>$(id).value='');$('objType').value='Квартира по ДДУ';$('objDate').value=today();}
+function fillObjectForm(o){$('objType').value=o.type||'Квартира по ДДУ';$('objDate').value=o.date||today();$('objAddress').value=o.address||'';$('objClient').value=o.client||'';$('objPhone').value=o.phone||'';$('objBuilder').value=o.builder||'';$('objContract').value=o.contract||'';$('objNotes').value=o.notes||'';}
+function renderObject(){const o=active();$('objectSelect').innerHTML='<option value="">Новый объект</option>'+records.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.address||'Без адреса')+' · '+esc(x.type)+'</option>').join('');$('objectSelect').value=currentId||'';$('objectSummary').innerHTML=o?'<b>'+esc(o.type)+'</b><p>'+esc(o.address)+'</p><p>Заказчик: '+esc(o.client||'—')+' · Дата: '+esc(o.date||'—')+'</p><span class="tag">Недостатков: '+o.defects.length+'</span><span class="tag">Документов: '+o.docs.length+'</span>':'Создайте или выберите объект.';renderDocs();}
+$('objectSelect').addEventListener('change',()=>{currentId=$('objectSelect').value;const o=active();if(o)fillObjectForm(o);else clearObjectForm();renderObject();});
+$('saveObject').addEventListener('click',async()=>{let o=active();if(!o){o={id:uid(),type:'',date:today(),address:'',client:'',phone:'',builder:'',contract:'',notes:'',docs:[],defects:[]};records.unshift(o);currentId=o.id;}Object.assign(o,{type:$('objType').value,date:$('objDate').value,address:$('objAddress').value.trim(),client:$('objClient').value.trim(),phone:$('objPhone').value.trim(),builder:$('objBuilder').value.trim(),contract:$('objContract').value.trim(),notes:$('objNotes').value.trim()});await persist();renderObject();notice('Карточка объекта сохранена');});
+function readFile(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({name:file.name,type:file.type||'application/octet-stream',size:file.size,data:r.result});r.onerror=()=>reject(r.error);r.readAsDataURL(file);});}
+function compress(file){return new Promise(resolve=>{if(!file.type.startsWith('image/'))return readFile(file).then(resolve);const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const max=1600,scale=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve({name:file.name,type:'image/jpeg',size:file.size,data:c.toDataURL('image/jpeg',.78)});};im.onerror=()=>readFile(file).then(resolve);im.src=r.result;};r.onerror=()=>readFile(file).then(resolve);r.readAsDataURL(file);});}
+$('docsInput').addEventListener('change',async e=>{const o=active();if(!o){notice('Сначала сохраните карточку объекта');e.target.value='';return;}for(const f of e.target.files){try{o.docs.push(await compress(f));}catch(err){notice('Не удалось прочитать файл '+f.name);}}await persist();renderDocs();e.target.value='';notice('Документы прикреплены');});
+function renderDocs(){const o=active();$('docsList').innerHTML=!o||!o.docs.length?'<p class="muted">Документы ещё не загружены.</p>':o.docs.map((d,i)=>'<div class="doc"><a href="'+d.data+'" download="'+esc(d.name)+'">'+esc(d.name)+'</a><button class="inline danger" data-doc="'+i+'">Удалить</button></div>').join('');$('docsList').querySelectorAll('[data-doc]').forEach(b=>b.onclick=async()=>{o.docs.splice(+b.dataset.doc,1);await persist();renderDocs();});}
+$('photosInput').addEventListener('change',async e=>{pendingPhotos=[];for(const f of e.target.files){if(f.type.startsWith('image/'))pendingPhotos.push(await compress(f));}renderPhotoPreview();});
+function renderPhotoPreview(){$('photoPreview').innerHTML=pendingPhotos.map(p=>'<img src="'+p.data+'" alt="'+esc(p.name)+'">').join('');}
+function resetDefect(){['editDefectId','dRoom','dElement','dDescription','dValue','dNormValue','dNorm','dCost','dRecommendation'].forEach(id=>$(id).value='');$('dCategory').selectedIndex=0;$('dSeverity').selectedIndex=0;$('dUnit').value='мм';$('photosInput').value='';pendingPhotos=[];renderPhotoPreview();$('defectHeading').textContent='Фиксация недостатка';$('saveDefect').textContent='Сохранить недостаток';$('cancelEdit').classList.add('hidden');}
+$('cancelEdit').onclick=resetDefect;
+$('saveDefect').addEventListener('click',async()=>{const o=active();if(!o){notice('Сначала создайте и сохраните объект');go('object');return;}const desc=$('dDescription').value.trim();if(!desc){notice('Введите описание недостатка');return;}const id=$('editDefectId').value;let d=id?o.defects.find(x=>x.id===id):null;if(!d){d={id:uid(),created:new Date().toISOString(),photos:[]};o.defects.push(d);}Object.assign(d,{room:$('dRoom').value.trim(),element:$('dElement').value.trim(),category:$('dCategory').value,description:desc,value:$('dValue').value.trim(),unit:$('dUnit').value,normValue:$('dNormValue').value.trim(),norm:$('dNorm').value.trim(),severity:$('dSeverity').value,cost:$('dCost').value.trim(),recommendation:$('dRecommendation').value.trim()});d.photos=(d.photos||[]).concat(pendingPhotos);await persist();resetDefect();renderDefects();notice(id?'Изменения сохранены':'Недостаток добавлен');go('list');});
+function renderDefects(){const o=active();const ds=o?o.defects:[];$('defectCount').textContent=o?'Объект: '+(o.address||'без адреса')+' · Всего записей: '+ds.length:'Сначала выберите объект.';$('defectsList').innerHTML=!ds.length?'<div class="empty">Недостатков пока нет. Добавьте первую запись.</div>':ds.map((d,i)=>'<div class="item"><b>№'+(i+1)+'. '+esc(d.element||'Недостаток')+'</b><p>'+esc(d.room||'Зона не указана')+' · <span class="tag">'+esc(d.category)+'</span><span class="tag">'+esc(d.severity)+'</span></p><p>'+esc(d.description)+'</p>'+(d.value?'<p><b>Замер:</b> '+esc(d.value)+' '+esc(d.unit)+' '+(d.normValue?'· проектное/нормативное: '+esc(d.normValue):'')+'</p>':'')+(d.norm?'<p><b>Основание:</b> '+esc(d.norm)+'</p>':'')+(d.recommendation?'<p><b>Рекомендация:</b> '+esc(d.recommendation)+'</p>':'')+(d.cost?'<p><b>Оценка устранения:</b> '+Number(d.cost).toLocaleString('ru-RU')+' ₽</p>':'')+(d.photos&&d.photos.length?'<div class="photo-grid">'+d.photos.map(p=>'<img src="'+p.data+'" alt="Фото недостатка">').join('')+'</div>':'')+'<div class="actions no-print"><button class="inline secondary" data-edit="'+d.id+'">Изменить</button><button class="inline danger" data-del="'+d.id+'">Удалить</button></div></div>').join('');$('defectsList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editDefect(b.dataset.edit));$('defectsList').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Удалить эту запись и её фотографии?'))return;o.defects=o.defects.filter(x=>x.id!==b.dataset.del);await persist();renderDefects();notice('Запись удалена');});}
+function editDefect(id){const d=active().defects.find(x=>x.id===id);if(!d)return;$('editDefectId').value=d.id;$('dRoom').value=d.room||'';$('dElement').value=d.element||'';$('dCategory').value=d.category||'Иное';$('dDescription').value=d.description||'';$('dValue').value=d.value||'';$('dUnit').value=d.unit||'мм';$('dNormValue').value=d.normValue||'';$('dNorm').value=d.norm||'';$('dSeverity').value=d.severity||'Обычный';$('dCost').value=d.cost||'';$('dRecommendation').value=d.recommendation||'';pendingPhotos=[];$('photoPreview').innerHTML=(d.photos||[]).map(p=>'<img src="'+p.data+'">').join('');$('defectHeading').textContent='Редактирование недостатка';$('saveDefect').textContent='Сохранить изменения';$('cancelEdit').classList.remove('hidden');go('defect');}
+$('voiceBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){notice('В этом браузере нет распознавания речи. Используйте микрофон клавиатуры Android.');return;}const rec=new SR();rec.lang='ru-RU';rec.interimResults=false;rec.onresult=e=>{$('dDescription').value+=($('dDescription').value?' ':'')+e.results[0][0].transcript;};rec.onerror=()=>notice('Не удалось распознать речь. Проверьте разрешение микрофона.');rec.start();notice('Говорите — идёт запись описания');};
+$('makeReport').onclick=()=>{const o=active();if(!o){notice('Сначала выберите объект');go('object');return;}const title=$('reportTitle').value,inspector=$('inspector').value,conclusion=$('reportConclusion').value;const w=window.open('','_blank');if(!w){notice('Разрешите всплывающие окна для формирования PDF');return;}const details=(o.defects||[]).map((d,i)=>'<section><h3>Недостаток №'+(i+1)+': '+esc(d.element)+'</h3><p><b>Помещение / зона:</b> '+esc(d.room)+'</p><p><b>Категория:</b> '+esc(d.category)+' · <b>Серьёзность:</b> '+esc(d.severity)+'</p><p><b>Описание:</b> '+esc(d.description)+'</p>'+(d.value?'<p><b>Фактический замер:</b> '+esc(d.value)+' '+esc(d.unit)+'</p>':'')+(d.normValue?'<p><b>Нормативное / проектное значение:</b> '+esc(d.normValue)+'</p>':'')+(d.norm?'<p><b>Основание:</b> '+esc(d.norm)+'</p>':'')+(d.recommendation?'<p><b>Рекомендация:</b> '+esc(d.recommendation)+'</p>':'')+(d.cost?'<p><b>Ориентировочная стоимость устранения:</b> '+Number(d.cost).toLocaleString('ru-RU')+' ₽</p>':'')+((d.photos||[]).length?'<div class="photos">'+d.photos.map(p=>'<figure><img src="'+p.data+'"><figcaption>'+esc(p.name||'Фотофиксация')+'</figcaption></figure></div>':'')+'</section>').join('');const doc='<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>body{font:14px Arial,sans-serif;color:#172b4d;margin:22mm 17mm;line-height:1.45}h1{font-size:22px;text-align:center}h2{font-size:17px;margin-top:24px}h3{font-size:15px}p{margin:7px 0}section{border-top:1px solid #bbb;padding:12px 0;break-inside:avoid}.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}figure{margin:5px 0;break-inside:avoid}img{width:100%;max-height:250px;object-fit:contain}figcaption{font-size:11px;color:#555}.sign{margin-top:45px} @media print{body{margin:15mm}}</style></head><body><h1>'+esc(title)+'</h1><p><b>Тип объекта:</b> '+esc(o.type)+'</p><p><b>Адрес:</b> '+esc(o.address)+'</p><p><b>Заказчик:</b> '+esc(o.client)+'</p><p><b>Телефон:</b> '+esc(o.phone)+'</p><p><b>Застройщик / подрядчик:</b> '+esc(o.builder)+'</p><p><b>Договор:</b> '+esc(o.contract)+'</p><p><b>Дата обследования:</b> '+esc(o.date)+'</p><p><b>Дополнительная информация:</b> '+esc(o.notes)+'</p><h2>Выявленные недостатки ('+o.defects.length+')</h2>'+(details||'<p>Недостатки не зафиксированы.</p>')+'<h2>Итоговое заключение</h2><p>'+esc(conclusion).replace(/\n/g,'<br>')+'</p><p class="sign">Специалист: '+esc(inspector)+'<br><br>Подпись: ____________________ &nbsp;&nbsp; Дата: ______________</p><script>window.onload=function(){setTimeout(function(){window.print()},500)};<\/script></body></html>';w.document.open();w.document.write(doc);w.document.close();};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({app:'Моя Приёмка',version:2,exported:new Date().toISOString(),records},null,2)],{type:'application/json'});downloadBlob(blob,'moya-priemka-backup-'+today()+'.json');};
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+$('importData').onclick=async()=>{const f=$('importInput').files[0];if(!f){notice('Выберите JSON-файл резервной копии');return;}try{const data=JSON.parse(await f.text()),incoming=Array.isArray(data)?data:data.records;if(!Array.isArray(incoming))throw new Error('bad');if(!confirm('Импорт заменит все текущие данные приложения. Продолжить?'))return;records=incoming;currentId=records[0]?.id||'';await persist();renderObject();renderDefects();renderObjects();if(active())fillObjectForm(active());notice('Резервная копия восстановлена');}catch(e){notice('Не удалось прочитать резервную копию');}};
+function renderObjects(){$('objectsList').innerHTML=records.length?records.map(o=>'<div class="doc"><span><b>'+esc(o.address||'Без адреса')+'</b><br><span class="muted">'+esc(o.type)+' · '+o.defects.length+' недостатков</span></span><button class="inline danger" data-object-del="'+o.id+'">Удалить</button></div>').join(''):'<p class="muted">Сохранённых объектов пока нет.</p>';$('objectsList').querySelectorAll('[data-object-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Удалить объект вместе со всеми его данными?'))return;records=records.filter(o=>o.id!==b.dataset.objectDel);if(currentId===b.dataset.objectDel)currentId=records[0]?.id||'';await persist();if(active())fillObjectForm(active());else clearObjectForm();renderObject();renderObjects();notice('Объект удалён');});}
+async function persist(){try{await dbPut();}catch(e){notice('Не удалось сохранить данные. Возможно, не хватает памяти устройства. Сделайте резервную копию и удалите ненужные файлы.');throw e;}}
+async function init(){try{db=await openDB();records=await dbGet();currentId=records[0]?.id||'';if(active())fillObjectForm(active());else clearObjectForm();renderObject();renderDefects();renderObjects();}catch(e){notice('Не удалось открыть хранилище приложения. Проверьте настройки браузера.');}}
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+init();
+})();
 </script>
- <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
-}
- </script>
-</body>
-</html>
+</body></html>
