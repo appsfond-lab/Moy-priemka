@@ -56,6 +56,7 @@
 <section id="tab-report" class="hidden">
 <div class="card"><h2>Формирование отчёта</h2><p class="hint">Сформируйте документ для печати или сохранения в PDF. В него попадут сведения об объекте, перечень недостатков, замеры, рекомендации и фотографии.</p>
 <label>Название документа</label><select id="reportTitle"><option>Отчёт по результатам обследования</option><option>Ведомость выявленных недостатков</option><option>Заключение по результатам обследования</option><option>Акт осмотра объекта</option></select>
+<label>Условия проведения обследования</label><textarea id="reportConditions" placeholder="Погодные условия, температура и влажность воздуха, состояние объекта, доступность конструкций и инженерных систем..."></textarea>
 <label>Итоговое заключение / общие замечания</label><textarea id="reportConclusion" placeholder="Общие выводы по результатам обследования..."></textarea>
 <label>Специалист, проводивший обследование</label><input id="inspector" placeholder="ФИО специалиста">
 <button id="makeReport">Открыть документ для печати / PDF</button><p class="hint">В системном окне печати выберите «Сохранить как PDF». Формулировки и выводы документа необходимо проверить перед передачей заказчику.</p>
@@ -257,26 +258,29 @@ $('makeReport').onclick=()=>{
  const o=active();
  if(!o){notice('Сначала выберите объект');go('object');return;}
  const title=$('reportTitle').value;
- const inspector=$('inspector').value;
+ const inspector=$('inspector').value.trim();
  const conclusion=$('reportConclusion').value;
+ const conditions=$('reportConditions').value;
  const w=window.open('','_blank');
  if(!w){notice('Разрешите всплывающие окна для формирования PDF');return;}
  const checks=o.checks||{};
  const checklistKind=(o.type||'').includes('жилой дом')?'house':'apartment';
  const checkRows=CHECKLISTS[checklistKind].map((item,index)=>{
-  const key=checklistKind+'-'+index;
-  const v=checks[key]||{};
-  const label=item.join(' — ');
-  return '<tr><td>'+esc(label)+'</td><td>'+esc(v.status||'Не проверено')+'</td><td>'+esc(v.note||'')+'</td><td>'+esc(v.instrument||'')+'</td></tr>';
+  const key=checklistKind+'-'+index,v=checks[key]||{};
+  return '<tr><td>'+(index+1)+'</td><td>'+esc(item.join(' — '))+'</td><td>'+esc(v.status||'Не проверено')+'</td><td>'+esc(v.note||'')+'</td><td>'+esc(v.instrument||'')+'</td></tr>';
  }).join('');
- const sourceDocs=(o.docs||[]).map(d=>'<li>'+esc(d.name||'Документ')+' ('+Math.max(1,Math.round((d.size||0)/1024))+' КБ)</li>').join('');
+ const sourceDocs=(o.docs||[]).map((d,i)=>'<li>'+(i+1)+'. '+esc(d.name||'Документ')+' ('+Math.max(1,Math.round((d.size||0)/1024))+' КБ) — файл хранится в карточке объекта</li>').join('');
+ let photoNumber=0;
  const defectHtml=(o.defects||[]).map((d,i)=>{
-  const photos=(d.photos||[]).map(p=>'<figure><img src="'+p.data+'"><figcaption>'+esc(p.name||'Фотофиксация')+'</figcaption></figure>').join('');
-  return '<section><h3>Недостаток №'+(i+1)+': '+esc(d.element)+'</h3>'+
-   '<p><b>Помещение / зона:</b> '+esc(d.room)+'</p>'+
-   '<p><b>Категория:</b> '+esc(d.category)+' · <b>Серьёзность:</b> '+esc(d.severity)+'</p>'+
-   '<p><b>Описание:</b> '+esc(d.description)+'</p>'+
-   (d.value?'<p><b>Фактический замер:</b> '+esc(d.value)+' '+esc(d.unit)+'</p>':'')+
+  const photos=(d.photos||[]).map(p=>{
+   photoNumber++;
+   return '<figure><img src="'+p.data+'" alt="Фото '+photoNumber+'"><figcaption>Фото №'+photoNumber+'. '+esc(p.name||'Фото недостатка')+'</figcaption></figure>';
+  }).join('');
+  return '<section class="defect"><h3>Недостаток №'+(i+1)+': '+esc(d.element||'Элемент не указан')+'</h3>'+
+   '<p><b>Помещение / зона:</b> '+esc(d.room||'Не указано')+'</p>'+
+   '<p><b>Категория:</b> '+esc(d.category||'—')+' · <b>Серьёзность:</b> '+esc(d.severity||'—')+'</p>'+
+   '<p><b>Описание:</b> '+esc(d.description||'—')+'</p>'+
+   (d.value?'<p><b>Фактический замер:</b> '+esc(d.value)+' '+esc(d.unit||'')+'</p>':'')+
    (d.normValue?'<p><b>Нормативное / проектное значение:</b> '+esc(d.normValue)+'</p>':'')+
    (d.norm?'<p><b>Основание:</b> '+esc(d.norm)+'</p>':'')+
    (d.instrument?'<p><b>Измерительный прибор / метод:</b> '+esc(d.instrument)+'</p>':'')+
@@ -284,22 +288,29 @@ $('makeReport').onclick=()=>{
    (d.cost?'<p><b>Ориентировочная стоимость устранения:</b> '+Number(d.cost).toLocaleString('ru-RU')+' ₽</p>':'')+
    (photos?'<div class="photos">'+photos+'</div>':'')+'</section>';
  }).join('');
+ const now=new Date();
+ const generated=now.toLocaleString('ru-RU');
  const doc='<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>'+esc(title)+'</title>'+
- '<style>body{font:14px Arial,sans-serif;color:#172b4d;margin:22mm 17mm;line-height:1.45}h1{font-size:22px;text-align:center}h2{font-size:17px;margin-top:24px}h3{font-size:15px}p{margin:7px 0}section{border-top:1px solid #bbb;padding:12px 0;break-inside:avoid}table{width:100%;border-collapse:collapse;font-size:12px}td,th{border:1px solid #bbb;padding:6px;text-align:left}.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}figure{margin:5px 0;break-inside:avoid}img{width:100%;max-height:250px;object-fit:contain}figcaption{font-size:11px;color:#555}.sign{margin-top:45px}@media print{body{margin:15mm}}</style></head><body>'+
- '<h1>'+esc(title)+'</h1>'+
- '<p><b>Тип объекта:</b> '+esc(o.type)+'</p><p><b>Адрес:</b> '+esc(o.address)+'</p>'+
- '<p><b>Заказчик:</b> '+esc(o.client)+'</p><p><b>Телефон:</b> '+esc(o.phone)+'</p>'+
- '<p><b>Застройщик / подрядчик:</b> '+esc(o.builder)+'</p><p><b>Договор:</b> '+esc(o.contract)+'</p>'+
- '<p><b>Дата обследования:</b> '+esc(o.date)+'</p><p><b>Дополнительная информация:</b> '+esc(o.notes)+'</p>'+
- '<h2>Исходные документы</h2>'+(sourceDocs?'<ul>'+sourceDocs+'</ul>':'<p>Документы не прикреплены.</p>')+
- '<h2>Чек-лист обследования</h2><table><tr><th>Пункт</th><th>Статус</th><th>Комментарий / результат замера</th><th>Прибор / метод</th></tr>'+checkRows+'</table>'+
- '<h2>Выявленные недостатки ('+(o.defects||[]).length+')</h2>'+
+ '<style>'+
+ '@page{size:A4;margin:16mm 14mm 18mm}*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#172b4d;line-height:1.45;margin:0}h1{font-size:21px;text-align:center;margin:0 0 18px}h2{font-size:16px;margin:22px 0 9px;border-bottom:1px solid #9aa8b8;padding-bottom:5px}h3{font-size:13px;margin:0 0 8px}p{margin:5px 0;overflow-wrap:anywhere}.meta{font-size:10px;color:#58677a;text-align:right;margin-bottom:12px}.summary{border:1px solid #b9c5d2;padding:10px;margin:12px 0}.defect{border-top:1px solid #9aa8b8;padding:12px 0;break-inside:avoid;page-break-inside:avoid}.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}figure{margin:3px;break-inside:avoid;page-break-inside:avoid}img{display:block;width:100%;max-height:210px;object-fit:contain}figcaption{font-size:10px;color:#58677a;margin-top:3px}table{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}td,th{border:1px solid #aeb9c6;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#edf1f5}.sign{margin-top:35px;break-inside:avoid}.small{font-size:10px;color:#58677a}.page-break{break-before:page;page-break-before:always}@media screen{body{max-width:850px;margin:20px auto;padding:0 18px}}'+
+ '</style></head><body>'+
+ '<div class="meta">Документ сформирован: '+esc(generated)+'</div><h1>'+esc(title)+'</h1>'+
+ '<div class="summary"><p><b>Тип объекта:</b> '+esc(o.type||'—')+'</p><p><b>Адрес:</b> '+esc(o.address||'—')+'</p>'+
+ '<p><b>Заказчик:</b> '+esc(o.client||'—')+'</p><p><b>Телефон:</b> '+esc(o.phone||'—')+'</p>'+
+ '<p><b>Застройщик / подрядчик:</b> '+esc(o.builder||'—')+'</p><p><b>Договор:</b> '+esc(o.contract||'—')+'</p>'+
+ '<p><b>Дата обследования:</b> '+esc(o.date||'—')+'</p><p><b>Дополнительная информация:</b> '+esc(o.notes||'—')+'</p></div>'+
+ '<h2>1. Условия проведения обследования</h2><p>'+esc(conditions||'Условия проведения обследования отдельно не указаны.').replace(/\n/g,'<br>')+'</p>'+
+ '<h2>2. Исходные документы</h2>'+(sourceDocs?'<ol>'+sourceDocs+'</ol>':'<p>Документы не прикреплены.</p>')+
+ '<p class="small">Перечень показывает наличие файлов в карточке объекта. Содержание приложенных файлов в этот отчёт автоматически не включается.</p>'+
+ '<h2>3. Результаты чек-листа</h2><table><thead><tr><th style="width:5%">№</th><th style="width:34%">Контрольный пункт</th><th style="width:15%">Статус</th><th style="width:28%">Комментарий / замер</th><th style="width:18%">Прибор / метод</th></tr></thead><tbody>'+checkRows+'</tbody></table>'+
+ '<h2>4. Ведомость выявленных недостатков ('+(o.defects||[]).length+')</h2>'+
  (defectHtml||'<p>Недостатки не зафиксированы.</p>')+
- '<h2>Итоговое заключение</h2><p>'+esc(conclusion).replace(/\n/g,'<br>')+'</p>'+
- '<p class="sign">Специалист: '+esc(inspector)+'<br><br>Подпись: ____________________ &nbsp;&nbsp; Дата: ______________</p>'+
+ '<h2>5. Итоговое заключение</h2><p>'+esc(conclusion||'Итоговое заключение не заполнено.').replace(/\n/g,'<br>')+'</p>'+
+ '<div class="sign"><p><b>Специалист:</b> '+esc(inspector||'Не указан')+'</p><p>Подпись: ______________________________</p><p>Дата: __________________</p></div>'+
+ '<p class="small">Документ сформирован на основании сведений, внесённых в приложение. Нормативные и проектные основания, результаты измерений и выводы подлежат проверке специалистом перед подписанием и передачей заказчику.</p>'+
  '</body></html>';
  w.document.open();w.document.write(doc);w.document.close();
- w.onload=()=>setTimeout(()=>w.print(),500);
+ w.addEventListener('load',()=>setTimeout(()=>w.print(),700),{once:true});
 };
 $('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({app:'Моя Приёмка',version:2,exported:new Date().toISOString(),records},null,2)],{type:'application/json'});downloadBlob(blob,'moya-priemka-backup-'+today()+'.json');};
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
