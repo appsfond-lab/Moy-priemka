@@ -40,7 +40,18 @@
  <label>Диплом № 2 — направление / специальность</label><input id="profEdu2" placeholder="Экономика"><div class="grid"><div><label>Учебное заведение</label><input id="profEdu2Org" placeholder="Наименование ВУЗа"></div><div><label>Год окончания</label><input id="profEdu2Year" inputmode="numeric" placeholder="Год"></div></div><label>Реквизиты диплома</label><input id="profEdu2No" placeholder="Серия, номер"><label>Скан второго диплома (PDF или изображение, до 15 МБ)</label><input id="profEdu2File" type="file" accept="application/pdf,image/*"><div id="profEdu2Current" class="hint"></div>
  <h3>Дополнительная квалификация</h3><label>Курсы, повышение квалификации, профессиональная переподготовка</label><textarea id="profAdditional" placeholder="Укажите точное название программы, организацию и объём часов по документу."></textarea><label>Скан удостоверения / сертификата (PDF или изображение, до 15 МБ)</label><input id="profAdditionalFile" type="file" accept="application/pdf,image/*"><div id="profAdditionalCurrent" class="hint"></div>
  <h3>Профессиональный статус</h3><label>Сведения о реестре и квалификационном статусе</label><textarea id="profStatus" placeholder="Например: сведения о включении в НОСТРОЙ; специалист — главный инженер проекта. Укажите точные данные и подтверждающие документы."></textarea>
- <button type="button" id="saveProfile">Сохранить профессиональные данные</button><p class="hint">Проверьте точность реквизитов и формулировок. Наличие файла само по себе не подтверждает действительность квалификации.</p></div></section>
+ <button type="button" id="saveProfile">Сохранить профессиональные данные</button><p class="hint">Проверьте точность реквизитов и формулировок. Наличие файла само по себе не подтверждает действительность квалификации.</p><div class="card"><h2>Личный журнал измерительных приборов</h2>
+<p class="hint">Записывайте идентификационные сведения и даты поверки / калибровки по документам прибора. Приложение не проверяет сведения в Госреестре и не подтверждает юридическую пригодность измерений.</p>
+<div class="grid"><div><label>Наименование прибора</label><input id="eqName" placeholder="Например, лазерный дальномер"></div><div><label>Модель</label><input id="eqModel" placeholder="Модель / тип"></div></div>
+<div class="grid"><div><label>Заводской номер</label><input id="eqSerial" placeholder="Серийный номер"></div><div><label>Статус метрологического контроля</label><select id="eqStatus"><option>Не требуется / не указано</option><option>Поверка действительна</option><option>Поверка просрочена</option><option>Калибровка выполнена</option><option>Сведения не проверены</option></select></div></div>
+<div class="grid"><div><label>Дата поверки / калибровки</label><input id="eqDate" type="date"></div><div><label>Действительно до</label><input id="eqValidUntil" type="date"></div></div>
+<label>Номер свидетельства / записи</label><input id="eqCertificate" placeholder="Номер документа, если имеется">
+<label>Примечание</label><textarea id="eqNote" placeholder="Диапазон, точность по паспорту, комплектность, особенности применения..."></textarea>
+<label>Фото прибора / шильдика</label><input id="eqPhotoFile" type="file" accept="image/*">
+<label>Свидетельство о поверке / калибровке (PDF или изображение)</label><input id="eqCertFile" type="file" accept="application/pdf,image/*">
+<p class="hint">Файлы хранятся локально в памяти приложения и включаются в резервную копию. Рекомендуется загружать документы до 10 МБ каждый.</p>
+<button id="saveEquipment">Добавить прибор</button><div id="equipmentList"></div></div>
+</div></section>
 <section id="tab-defect" class="hidden">
 <div class="card"><h2 id="defectHeading">Фиксация недостатка</h2><p class="hint">Заполняйте измерения и описание по фактическим результатам обследования. Нормативное основание вносится вручную, чтобы не подставлять непроверенные ссылки на нормы.</p>
 <input id="editDefectId" type="hidden"><input type="hidden" id="dTemplateSnapshot" value=""><input type="hidden" id="dMeasurementProtocolSnapshot" value=""><input id="dCheckKey" type="hidden"><input id="dPlanX" type="hidden"><input id="dPlanY" type="hidden"><input id="dPlanSheetId" type="hidden">
@@ -100,17 +111,6 @@
 <section id="tab-data" class="hidden">
 <div class="card"><h2>Резервная копия</h2><p class="hint">Экспорт сохранит карточки объектов, документы, дефекты и фотографии в один JSON-файл. Храните копию отдельно от телефона.</p><button id="exportData">Скачать резервную копию</button><button id="protectStorage" class="secondary" type="button">Защитить данные от автоматической очистки</button><p id="storageProtection" class="hint">Проверка защиты локального хранилища…</p>
 <label>Восстановить данные из резервной копии</label><input id="importInput" type="file" accept=".json,application/json"><button id="importData" class="secondary">Импортировать копию</button></div>
-<div class="card"><h2>Личный журнал измерительных приборов</h2>
-<p class="hint">Записывайте идентификационные сведения и даты поверки / калибровки по документам прибора. Приложение не проверяет сведения в Госреестре и не подтверждает юридическую пригодность измерений.</p>
-<div class="grid"><div><label>Наименование прибора</label><input id="eqName" placeholder="Например, лазерный дальномер"></div><div><label>Модель</label><input id="eqModel" placeholder="Модель / тип"></div></div>
-<div class="grid"><div><label>Заводской номер</label><input id="eqSerial" placeholder="Серийный номер"></div><div><label>Статус метрологического контроля</label><select id="eqStatus"><option>Не требуется / не указано</option><option>Поверка действительна</option><option>Поверка просрочена</option><option>Калибровка выполнена</option><option>Сведения не проверены</option></select></div></div>
-<div class="grid"><div><label>Дата поверки / калибровки</label><input id="eqDate" type="date"></div><div><label>Действительно до</label><input id="eqValidUntil" type="date"></div></div>
-<label>Номер свидетельства / записи</label><input id="eqCertificate" placeholder="Номер документа, если имеется">
-<label>Примечание</label><textarea id="eqNote" placeholder="Диапазон, точность по паспорту, комплектность, особенности применения..."></textarea>
-<label>Фото прибора / шильдика</label><input id="eqPhotoFile" type="file" accept="image/*">
-<label>Свидетельство о поверке / калибровке (PDF или изображение)</label><input id="eqCertFile" type="file" accept="application/pdf,image/*">
-<p class="hint">Файлы хранятся локально в памяти приложения и включаются в резервную копию. Рекомендуется загружать документы до 10 МБ каждый.</p>
-<button id="saveEquipment">Добавить прибор</button><div id="equipmentList"></div></div>
 <div class="card"><h2>Справочник нормативных и проектных оснований</h2>
 <p class="hint">Добавляйте проверенные вами СП, ГОСТ, технические условия и проектные документы. Приложение не подставляет допуски автоматически и не подтверждает актуальность нормативов.</p>
 <div class="grid"><div><label>Обозначение документа</label><input id="normCode" placeholder="Например, СП ..."></div><div><label>Редакция / дата</label><input id="normEdition" placeholder="Год, изменение, редакция"></div></div>
@@ -157,7 +157,7 @@ function normalizeRecord(o){
 }
 function active(){return records.find(x=>x.id===currentId);}
 function go(tab){
- const allowed=['object','defect','list','check','report','data'];
+ const allowed=['object','profile','defect','list','check','report','data'];
  if(!allowed.includes(tab))return;
  const target=$('tab-'+tab);
  if(!target){notice('Раздел временно недоступен: '+tab);return;}
@@ -168,6 +168,7 @@ function go(tab){
   b.classList.toggle('active',selected);
   b.setAttribute('aria-current',selected?'page':'false');
  });
+ if(tab==='profile'){renderProfessionalProfile();renderEquipment();}
  if(tab==='list')renderDefects();
  if(tab==='check')renderChecklist();
  if(tab==='object')renderObject();
