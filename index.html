@@ -38,6 +38,7 @@
 <label>Категория</label><select id="dCategory"><option>Геометрия и отделка</option><option>Полы и стяжка</option><option>Стены и перегородки</option><option>Окна и двери</option><option>Отопление и водоснабжение</option><option>Вентиляция</option><option>Электрика</option><option>Кровля и чердак</option><option>Фундамент и конструкции</option><option>Фасад и отмостка</option><option>Теплотехнические показатели</option><option>Иное</option></select>
 <label>Описание недостатка</label><textarea id="dDescription" placeholder="Что обнаружено, где именно, при каких условиях..."></textarea>
 <div class="grid three"><div><label>Фактическое значение</label><input id="dValue" placeholder="Например, 40"></div><div><label>Единица</label><select id="dUnit"><option>мм</option><option>см</option><option>°C</option><option>%</option><option>м²</option><option>м</option><option>л/с</option><option>дБ</option><option>другое</option></select></div><div><label>Норматив / проектное значение</label><input id="dNormValue" placeholder="Если применимо"></div></div>
+<label>Выбрать основание из справочника</label><select id="normReferenceSelect"><option value="">Не выбрано</option></select><p class="hint">Справочник заполняется вами. Перед применением проверяйте актуальность документа, редакцию, область применения и точный пункт.</p>
 <label>Нормативное или проектное основание</label><input id="dNorm" placeholder="Документ, пункт, лист проекта — при наличии">
 <label>Измерительный прибор / метод</label><input id="dInstrument" placeholder="Например: лазерный уровень, рулетка, термогигрометр">
 <div class="grid"><div><label>Серьёзность</label><select id="dSeverity"><option>Обычный</option><option>Существенный</option><option>Критический</option><option>Требует дополнительной проверки</option></select></div><div><label>Ориентировочная стоимость устранения, ₽</label><input id="dCost" type="number" min="0" step="1" placeholder="0"></div></div>
@@ -64,6 +65,14 @@
 <section id="tab-data" class="hidden">
 <div class="card"><h2>Резервная копия</h2><p class="hint">Экспорт сохранит карточки объектов, документы, дефекты и фотографии в один JSON-файл. Храните копию отдельно от телефона.</p><button id="exportData">Скачать резервную копию</button>
 <label>Восстановить данные из резервной копии</label><input id="importInput" type="file" accept=".json,application/json"><button id="importData" class="secondary">Импортировать копию</button></div>
+<div class="card"><h2>Справочник нормативных и проектных оснований</h2>
+<p class="hint">Добавляйте проверенные вами СП, ГОСТ, технические условия и проектные документы. Приложение не подставляет допуски автоматически и не подтверждает актуальность нормативов.</p>
+<div class="grid"><div><label>Обозначение документа</label><input id="normCode" placeholder="Например, СП ..."></div><div><label>Редакция / дата</label><input id="normEdition" placeholder="Год, изменение, редакция"></div></div>
+<label>Наименование документа</label><input id="normTitle" placeholder="Полное название документа">
+<label>Пункт / раздел</label><input id="normClause" placeholder="Номер пункта, таблицы или раздела">
+<label>Примечание по применению</label><textarea id="normNote" placeholder="Для каких конструкций и условий применимо; что проверить"></textarea>
+<button id="saveNormReference">Добавить в справочник</button><div id="normReferencesList"></div>
+</div>
 <div class="card"><h2>Управление объектами</h2><div id="objectsList"></div><p class="hint danger-text">Удаление объекта удалит его документы, фотографии и все записи недостатков. Перед удалением сделайте резервную копию.</p></div>
 <div class="card"><h2>О приложении</h2><p class="muted">Моя Приёмка — мобильное приложение для фиксации результатов обследования квартир и ИЖС. Данные хранятся локально в памяти браузера на устройстве. Приложение не отправляет документы на сервер.</p></div>
 </section>
@@ -73,13 +82,15 @@
 (function(){
 'use strict';
 const DB_NAME='moya-priemka-db', STORE='app', KEY='records-v2';
-let records=[],currentId='',pendingPhotos=[],existingPhotos=[],pendingDocs=[],db;
+let records=[],currentId='',pendingPhotos=[],existingPhotos=[],pendingDocs=[],normReferences=[],db;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const today=()=>new Date().toISOString().slice(0,10);
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 function dbGet(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).get(KEY);r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
+function dbGetNorms(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).get('norm-library-v1');r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
+function dbPutNorms(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(normReferences,'norm-library-v1');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
 function dbPut(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(records,KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
 function notice(msg){$('notice').textContent=msg;$('notice').classList.remove('hidden');setTimeout(()=>$('notice').classList.add('hidden'),3200);}
 function normalizeRecord(o){
@@ -130,6 +141,9 @@ function readFile(file){return new Promise((resolve,reject)=>{const r=new FileRe
 function compress(file){return new Promise((resolve,reject)=>{if(!file.type.startsWith('image/'))return readFile(file).then(resolve,reject);const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{try{const max=1600,scale=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));const ctx=c.getContext('2d');if(!ctx)throw new Error('Canvas недоступен');ctx.drawImage(im,0,0,c.width,c.height);resolve({name:file.name,type:'image/jpeg',size:file.size,data:c.toDataURL('image/jpeg',.78)});}catch(err){reject(err);}};im.onerror=()=>readFile(file).then(resolve,reject);im.src=r.result;};r.onerror=()=>reject(r.error||new Error('Ошибка чтения изображения'));r.readAsDataURL(file);});}
 $('docsInput').addEventListener('change',async e=>{const o=active();if(!o){notice('Сначала сохраните карточку объекта');e.target.value='';return;}const files=Array.from(e.target.files||[]);for(const f of files){if(f.size>20*1024*1024&&!confirm('Файл «'+f.name+'» весит '+formatBytes(f.size)+'. Большие файлы могут занять много памяти телефона. Всё равно прикрепить?'))continue;try{o.docs.push(await compress(f));}catch(err){notice('Не удалось прочитать файл '+f.name);}}try{await persist();renderDocs();updateStorageInfo();if(files.length)notice('Обработка документов завершена');}catch(err){}e.target.value='';});
 function renderDocs(){const o=active();$('docsList').innerHTML=!o||!Array.isArray(o.docs)||!o.docs.length?'<p class="muted">Документы ещё не загружены.</p>':o.docs.map((d,i)=>'<div class="doc"><a href="'+d.data+'" download="'+esc(d.name)+'">'+esc(d.name)+'</a><button class="inline danger" data-doc="'+i+'">Удалить</button></div>').join('');$('docsList').querySelectorAll('[data-doc]').forEach(b=>b.onclick=async()=>{o.docs.splice(+b.dataset.doc,1);await persist();renderDocs();});}
+$('normReferenceSelect').addEventListener('change',()=>{const ref=normReferences.find(x=>x.id===$('normReferenceSelect').value);if(ref)$('dNorm').value=[ref.code,ref.title,ref.edition?'ред. '+ref.edition:'',ref.clause?'п. '+ref.clause:''].filter(Boolean).join(', ');});
+$('saveNormReference').onclick=async()=>{const code=$('normCode').value.trim(),title=$('normTitle').value.trim();if(!code||!title){notice('Укажите обозначение и наименование документа');return;}normReferences.push({id:uid(),code,title,edition:$('normEdition').value.trim(),clause:$('normClause').value.trim(),note:$('normNote').value.trim()});try{await dbPutNorms();['normCode','normTitle','normEdition','normClause','normNote'].forEach(id=>$(id).value='');renderNormReferences();notice('Основание добавлено в справочник');}catch(e){normReferences.pop();notice('Не удалось сохранить справочник');}};
+function renderNormReferences(){$('normReferenceSelect').innerHTML='<option value="">Не выбрано</option>'+normReferences.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.code+' — '+x.title+(x.clause?' · п. '+x.clause:''))+'</option>').join('');$('normReferencesList').innerHTML=normReferences.length?normReferences.map(x=>'<div class="item"><b>'+esc(x.code)+' — '+esc(x.title)+'</b><p>'+esc(x.edition||'Редакция не указана')+(x.clause?' · п. '+esc(x.clause):'')+'</p>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'<button type="button" class="inline danger" data-norm-delete="'+esc(x.id)+'">Удалить из справочника</button></div>').join(''):'<p class="muted">Справочник пока пуст.</p>';$('normReferencesList').querySelectorAll('[data-norm-delete]').forEach(btn=>btn.onclick=async()=>{if(!confirm('Удалить документ из справочника? Уже сохранённые основания в дефектах не изменятся.'))return;normReferences=normReferences.filter(x=>x.id!==btn.dataset.normDelete);await dbPutNorms();renderNormReferences();});}
 $('photosInput').addEventListener('change',async e=>{for(const f of Array.from(e.target.files||[])){if(!f.type.startsWith('image/'))continue;try{pendingPhotos.push(await compress(f));}catch(err){notice('Не удалось обработать фото '+f.name);}}renderPhotoPreview();e.target.value='';});
 function renderPhotoPreview(){
  const existing=existingPhotos.map((p,i)=>'<div class="photo-entry"><img src="'+p.data+'" alt="'+esc(p.name||'Сохранённое фото')+'"><input type="text" data-caption-existing="'+i+'" placeholder="Подпись к фото" value="'+esc(p.caption||'')+'"><button type="button" class="inline danger" data-remove-existing-photo="'+i+'">Удалить фото</button><small>Сохранённое фото</small></div>').join('');
@@ -327,13 +341,13 @@ $('makeReport').onclick=()=>{
  w.document.open();w.document.write(doc);w.document.close();
  w.addEventListener('load',()=>setTimeout(()=>w.print(),700),{once:true});
 };
-$('exportData').onclick=()=>{try{const payload=JSON.stringify({app:'Моя Приёмка',version:2,exported:new Date().toISOString(),records},null,2);const blob=new Blob([payload],{type:'application/json'});downloadBlob(blob,'moya-priemka-backup-'+today()+'.json');notice('Резервная копия подготовлена. Проверьте, что файл появился в загрузках.');}catch(e){notice('Не удалось создать копию. Возможно, недостаточно памяти устройства.');}};
+$('exportData').onclick=()=>{try{const payload=JSON.stringify({app:'Моя Приёмка',version:3,exported:new Date().toISOString(),records,normReferences},null,2);const blob=new Blob([payload],{type:'application/json'});downloadBlob(blob,'moya-priemka-backup-'+today()+'.json');notice('Резервная копия подготовлена. Проверьте, что файл появился в загрузках.');}catch(e){notice('Не удалось создать копию. Возможно, недостаточно памяти устройства.');}};
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 $('importData').onclick=async()=>{
  const file=$('importInput').files[0];
  if(!file){notice('Выберите JSON-файл резервной копии');return;}
  if(file.size>100*1024*1024){notice('Файл больше 100 МБ. Импорт отменён для защиты памяти телефона.');return;}
- let oldRecords=records,oldId=currentId;
+ let oldRecords=records,oldId=currentId,oldNormReferences=normReferences;
  try{
   const data=JSON.parse(await file.text());
   const incoming=Array.isArray(data)?data:data&&data.records;
@@ -342,6 +356,9 @@ $('importData').onclick=async()=>{
   if(incoming.some(x=>!x||typeof x!=='object'||Array.isArray(x)||typeof x.id!=='string'||!x.id.trim()))throw new Error('Некорректная карточка объекта');
   const ids=incoming.map(x=>x.id);
   if(new Set(ids).size!==ids.length)throw new Error('В копии есть повторяющиеся ID объектов');
+  const incomingNorms=Array.isArray(data.normReferences)?data.normReferences:[];
+  if(incomingNorms.some(x=>!x||typeof x!=='object'||typeof x.id!=='string'||typeof x.code!=='string'||typeof x.title!=='string'))throw new Error('Некорректный справочник оснований');
+  if(new Set(incomingNorms.map(x=>x.id)).size!==incomingNorms.length)throw new Error('Повторяющиеся ID в справочнике');
   const prepared=incoming.map(x=>{
    const copy={...x,docs:Array.isArray(x.docs)?x.docs:[],defects:Array.isArray(x.defects)?x.defects:[],checks:x.checks&&typeof x.checks==='object'?x.checks:{}};
    copy.defects=copy.defects.map(d=>{
@@ -352,17 +369,17 @@ $('importData').onclick=async()=>{
   });
   const photoCount=prepared.reduce((sum,o)=>sum+o.defects.reduce((n,d)=>n+d.photos.length,0),0);
   if(!confirm('В копии объектов: '+prepared.length+'. Фотографий: '+photoCount+'. Импорт полностью заменит текущие данные. Перед импортом убедитесь, что у вас есть отдельная резервная копия. Продолжить?'))return;
-  records=prepared;currentId=records[0]?.id||'';
-  try{await persist();}catch(saveError){records=oldRecords;currentId=oldId;throw saveError;}
+  records=prepared;normReferences=incomingNorms;currentId=records[0]?.id||'';
+  try{await persist();await dbPutNorms();}catch(saveError){records=oldRecords;normReferences=oldNormReferences;currentId=oldId;await dbPutNorms();throw saveError;}
   if(active())fillObjectForm(active());else clearObjectForm();
-  renderObject();renderDefects();renderObjects();renderChecklist();
+  renderObject();renderDefects();renderObjects();renderChecklist();renderNormReferences();
   $('importInput').value='';
   notice('Резервная копия восстановлена. Объектов: '+records.length);
  }catch(e){records=oldRecords;currentId=oldId;notice('Импорт отменён: '+(e&&e.message?e.message:'не удалось прочитать резервную копию'));}
 };
 function renderObjects(){$('objectsList').innerHTML=records.length?records.map(o=>'<div class="doc"><span><b>'+esc(o.address||'Без адреса')+'</b><br><span class="muted">'+esc(o.type)+' · '+(o.defects||[]).length+' недостатков</span></span><button class="inline danger" data-object-del="'+o.id+'">Удалить</button></div>').join(''):'<p class="muted">Сохранённых объектов пока нет.</p>';$('objectsList').querySelectorAll('[data-object-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Удалить объект вместе со всеми его данными?'))return;records=records.filter(o=>o.id!==b.dataset.objectDel);if(currentId===b.dataset.objectDel)currentId=records[0]?.id||'';await persist();if(active())fillObjectForm(active());else clearObjectForm();renderObject();renderObjects();notice('Объект удалён');});}
 async function persist(){try{await dbPut();}catch(e){notice('Не удалось сохранить данные. Возможно, не хватает памяти устройства. Сделайте резервную копию и удалите ненужные файлы.');throw e;}}
-async function init(){try{db=await openDB();const stored=await dbGet();records=Array.isArray(stored)?stored.map(normalizeRecord).filter(Boolean):[];currentId=records[0]?.id||'';if(active())fillObjectForm(active());else clearObjectForm();renderObject();renderDefects();renderObjects();updateStorageInfo();}catch(e){notice('Не удалось открыть хранилище приложения. Проверьте настройки браузера.');}}
+async function init(){try{db=await openDB();const stored=await dbGet();records=Array.isArray(stored)?stored.map(normalizeRecord).filter(Boolean):[];normReferences=await dbGetNorms();if(!Array.isArray(normReferences))normReferences=[];renderNormReferences();currentId=records[0]?.id||'';if(active())fillObjectForm(active());else clearObjectForm();renderObject();renderDefects();renderObjects();updateStorageInfo();}catch(e){notice('Не удалось открыть хранилище приложения. Проверьте настройки браузера.');}}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 init();
 })();
