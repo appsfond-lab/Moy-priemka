@@ -484,13 +484,13 @@ $('makeReport').onclick=()=>{
  '<p><b>Застройщик / подрядчик:</b> '+esc(o.builder||'—')+'</p><p><b>Договор:</b> '+esc(o.contract||'—')+'</p>'+
  '<p><b>Дата обследования:</b> '+esc(o.date||'—')+'</p><p><b>Дополнительная информация:</b> '+esc(o.notes||'—')+'</p></div>'+
  '<h2>1. Краткая сводка обследования</h2><div class="stats">'+ '<div class="stat"><b>'+checkedCount+'/'+checklistValues.length+'</b><span>пунктов чек-листа обработано</span></div>'+ '<div class="stat"><b>'+issueCount+'</b><span>замечаний в чек-листе</span></div>'+ '<div class="stat"><b>'+uncheckedCount+'</b><span>пунктов не проверено</span></div>'+ '<div class="stat"><b>'+defectCount+'</b><span>зафиксировано недостатков</span></div>'+ '<div class="stat"><b>'+totalPhotos+'</b><span>фотографий</span></div>'+ '<div class="stat"><b>'+(totalCost?totalCost.toLocaleString('ru-RU')+' ₽':'—')+'</b><span>ориентировочная сумма устранения</span></div></div>'+ routeReportHtml+
- '<h2>4. Программа и границы обследования</h2><p><b>'+esc(reportProfile.label)+'.</b> '+esc(reportProfile.scope)+'</p><p>'+esc(reportProfile.comparison)+'</p><p class="small">'+esc(reportProfile.limitation)+'</p><h2>3. Условия проведения обследования</h2><p>'+esc(conditions||'Условия проведения обследования отдельно не указаны.').replace(/\n/g,'<br>')+'</p>'+
+ '<h2>4. Программа и границы обследования</h2><p><b>'+esc(reportProfile.label)+'.</b> '+esc(reportProfile.scope)+'</p><p>'+esc(reportProfile.comparison)+'</p><p class="small">'+esc(reportProfile.limitation)+'</p><h2>5. Условия проведения обследования</h2><p>'+esc(conditions||'Условия проведения обследования отдельно не указаны.').replace(/\n/g,'<br>')+'</p>'+
  '<h2>6. Исходные документы</h2>'+(sourceDocs?'<ol>'+sourceDocs+'</ol>':'<p>Документы не прикреплены.</p>')+
  '<p class="small">Перечень показывает наличие файлов в карточке объекта. Содержание приложенных файлов в этот отчёт автоматически не включается.</p>'+
- '<h2>5. '+esc(reportProfile.checklistTitle)+'</h2><table><thead><tr><th style="width:5%">№</th><th style="width:34%">Контрольный пункт</th><th style="width:15%">Статус</th><th style="width:28%">Комментарий / замер</th><th style="width:18%">Прибор / метод</th></tr></thead><tbody>'+checkRows+'</tbody></table>'+
+ '<h2>7. '+esc(reportProfile.checklistTitle)+'</h2><table><thead><tr><th style="width:5%">№</th><th style="width:34%">Контрольный пункт</th><th style="width:15%">Статус</th><th style="width:28%">Комментарий / замер</th><th style="width:18%">Прибор / метод</th></tr></thead><tbody>'+checkRows+'</tbody></table>'+
  '<h2>8. '+esc(reportProfile.defectsTitle)+' ('+(o.defects||[]).length+')</h2>'+
  (defectHtml||'<p>Недостатки не зафиксированы.</p>')+
- '<h2>7. Итоговое заключение</h2><p>'+esc(conclusion||'Итоговое заключение не заполнено.').replace(/\n/g,'<br>')+'</p>'+
+ '<h2>9. Итоговое заключение</h2><p>'+esc(conclusion||'Итоговое заключение не заполнено.').replace(/\n/g,'<br>')+'</p>'+
  '<div class="sign"><p><b>Специалист:</b> '+esc(inspector||'Не указан')+'</p><p>Подпись: ______________________________</p><p>Дата: __________________</p></div>'+
  photoAppendixHtml+
  '<p class="small">Документ сформирован на основании сведений, внесённых в приложение. Нормативные и проектные основания, результаты измерений и выводы подлежат проверке специалистом перед подписанием и передачей заказчику.</p>'+
