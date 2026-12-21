@@ -278,9 +278,9 @@ function renderMeasurementHistory(){
  const host=$('measurementHistoryList');if(!host)return;
  const sorted=measurementHistory.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  const units=[...new Set(sorted.map(h=>h.unit||'').filter(Boolean))];
- const numeric=sorted.map(h=>({h,v:Number(String(h.value||'').trim().replace(',','.'))})).filter(x=>String(x.h.value||'').trim()!==''&&Number.isFinite(x.v));
+ const numeric=sorted.map(h=>({h,v:Number(String(h.value||'').trim().replace(',','.'))})).filter(x=>String(x.h.value||'').trim()!==''&&String(x.h.unit||'').trim()!==''&&Number.isFinite(x.v));
  let chart='';
- if(numeric.length>=2&&units.length===1){
+ if(numeric.length>=2&&units.length===1&&numeric.length===sorted.filter(h=>String(h.value||'').trim()!=='').length){
   const vals=numeric.map(x=>x.v),min=Math.min(...vals),max=Math.max(...vals),range=max-min||1;
   const pts=numeric.map((x,i)=>({x:24+i*(272/(numeric.length-1)),y:104-((x.v-min)/range)*76,...x}));
   const line=pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
