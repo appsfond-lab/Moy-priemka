@@ -174,7 +174,7 @@ function renderMeasurementPoints(){
  updateMeasurementSummary();
 }
 function measurementStats(d){
- const values=(d.measurements||[]).map(p=>String(p.value||'').trim().replace(',','.')).filter(v=>/^-?\\d+(?:\\.\\d+)?$/.test(v)).map(Number).filter(Number.isFinite);
+ const values=(d.measurements||[]).map(p=>String(p.value||'').trim().replace(',','.')).filter(v=>/^-?\d+(?:\.\d+)?$/.test(v)).map(Number).filter(Number.isFinite);
  return values.length?{count:values.length,min:Math.min(...values),max:Math.max(...values)}:null;
 }
 function updateMeasurementSummary(){
@@ -344,7 +344,7 @@ $('makeReport').onclick=()=>{
    (d.measureBase?'<p><b>База измерения:</b> '+esc(d.measureBase)+'</p>':'')+
    (d.measureConditions?'<p><b>Условия измерения:</b> '+esc(d.measureConditions)+'</p>':'')+
    (d.measurements&&d.measurements.length?'<p><b>Точки измерения:</b></p><ol>'+d.measurements.map(p=>'<li>'+esc(p.value)+' '+esc(d.unit||'')+(p.note?' — '+esc(p.note):'')+'</li>').join('')+'</ol>':'')+
-   +(measurementStats(d)?'<p><b>Сводка по числовым точкам ('+measurementStats(d).count+'): минимум '+measurementStats(d).min+' '+esc(d.unit||'')+'; максимум '+measurementStats(d).max+' '+esc(d.unit||'')+'.</b></p>':'')+
+   (measurementStats(d)?'<p><b>Сводка по числовым точкам ('+measurementStats(d).count+'): минимум '+measurementStats(d).min+' '+esc(d.unit||'')+'; максимум '+measurementStats(d).max+' '+esc(d.unit||'')+'.</b></p>':'')+
    (d.norm?'<p><b>Основание:</b> '+esc(d.norm)+'</p>':'')+
    (d.instrument?'<p><b>Измерительный прибор / метод:</b> '+esc(d.instrument)+'</p>':'')+
    (d.recommendation?'<p><b>Рекомендация:</b> '+esc(d.recommendation)+'</p>':'')+
