@@ -427,11 +427,13 @@ $('makeReport').onclick=()=>{
  const totalCost=(o.defects||[]).reduce((sum,d)=>{const n=Number(String(d.cost||'').replace(/\\s/g,'').replace(',','.'));return sum+(Number.isFinite(n)&&n>0?n:0);},0);
  const reportNumber='MP-'+String(o.date||today()).replace(/-/g,'')+'-'+String(o.id||'').slice(-6).toUpperCase();
  let photoNumber=0;
+ const photoRegister=[];
  const defectHtml=(o.defects||[]).map((d,i)=>{
   const photos=(d.photos||[]).map(p=>{
-   photoNumber++;
-   return '<figure><img src="'+p.data+'" alt="Фото '+photoNumber+'"><figcaption>Фото №'+photoNumber+'. '+esc(p.caption||p.name||'Фото недостатка')+'</figcaption></figure>';
-  }).join('');
+   const number=++photoNumber;
+   photoRegister.push({number,defectIndex:i+1,element:d.element||'Элемент не указан',room:d.room||'Не указано',caption:p.caption||p.name||'Фото недостатка',data:p.data});
+   return 'Фото №'+number;
+  }).join(', ');
   return '<section class="defect"><h3>Недостаток №'+(i+1)+': '+esc(d.element||'Элемент не указан')+'</h3>'+
    '<p><b>Помещение / зона:</b> '+esc(d.room||'Не указано')+'</p>'+
    '<p><b>Категория:</b> '+esc(d.category||'—')+' · <b>Серьёзность:</b> '+esc(d.severity||'—')+'</p>'+
@@ -448,13 +450,17 @@ $('makeReport').onclick=()=>{
    equipmentDetailsHtml(d)+
    (d.recommendation?'<p><b>Рекомендация:</b> '+esc(d.recommendation)+'</p>':'')+
    (d.cost?'<p><b>Ориентировочная стоимость устранения:</b> '+Number(d.cost).toLocaleString('ru-RU')+' ₽</p>':'')+
-   (photos?'<div class="photos">'+photos+'</div>':'')+'</section>';
+   (photos?'<p><b>Фотоматериалы:</b> '+photos+' (см. фототаблицу в приложении).</p>':'')+'</section>';
  }).join('');
+ const photoAppendixHtml=photoRegister.length?
+  '<div class="page-break"></div><h2>Приложение. Фототаблица</h2><p class="small">Нумерация фотографий соответствует ссылкам в ведомости недостатков. Подписи отражают сведения, внесённые при фотофиксации.</p><div class="photo-table">'+photoRegister.map(p=>
+   '<figure class="photo-entry"><div class="photo-heading"><b>Фото №'+p.number+'</b><span>Недостаток №'+p.defectIndex+'</span></div><img src="'+p.data+'" alt="Фото №'+p.number+'"><figcaption><b>Элемент:</b> '+esc(p.element)+'; <b>Помещение / зона:</b> '+esc(p.room)+'<br>'+esc(p.caption)+'</figcaption></figure>'
+  ).join('')+'</div>':'<div class="page-break"></div><h2>Приложение. Фототаблица</h2><p>Фотографии к недостаткам не приложены.</p>';
  const now=new Date();
  const generated=now.toLocaleString('ru-RU');
  const doc='<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>'+esc(title)+'</title>'+
  '<style>'+
- '@page{size:A4;margin:16mm 14mm 18mm}*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#172b4d;line-height:1.45;margin:0}h1{font-size:21px;text-align:center;margin:0 0 18px}h2{font-size:16px;margin:22px 0 9px;border-bottom:1px solid #9aa8b8;padding-bottom:5px}h3{font-size:13px;margin:0 0 8px}p{margin:5px 0;overflow-wrap:anywhere}.meta{font-size:10px;color:#58677a;text-align:right;margin-bottom:12px}.summary{border:1px solid #b9c5d2;padding:10px;margin:12px 0}.report-kicker{text-align:center;color:#58677a;font-size:10px;letter-spacing:1px;text-transform:uppercase}.report-number{font-size:10px;color:#58677a;text-align:center;margin:-10px 0 16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.stat{border:1px solid #c5ced8;padding:8px;text-align:center;break-inside:avoid}.stat b{display:block;font-size:17px}.stat span{font-size:9px;color:#58677a}.defect{border-top:1px solid #9aa8b8;padding:12px 0;break-inside:auto;page-break-inside:auto}.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}figure{margin:3px;break-inside:avoid;page-break-inside:avoid}img{display:block;width:100%;max-height:190px;object-fit:contain}figcaption{font-size:10px;color:#58677a;margin-top:3px}table{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}td,th{border:1px solid #aeb9c6;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#edf1f5}.sign{margin-top:35px;break-inside:avoid}.small{font-size:10px;color:#58677a}.page-break{break-before:page;page-break-before:always}@media screen{body{max-width:850px;margin:20px auto;padding:0 18px}}'+
+ '@page{size:A4;margin:16mm 14mm 18mm}*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#172b4d;line-height:1.45;margin:0}h1{font-size:21px;text-align:center;margin:0 0 18px}h2{font-size:16px;margin:22px 0 9px;border-bottom:1px solid #9aa8b8;padding-bottom:5px}h3{font-size:13px;margin:0 0 8px}p{margin:5px 0;overflow-wrap:anywhere}.meta{font-size:10px;color:#58677a;text-align:right;margin-bottom:12px}.summary{border:1px solid #b9c5d2;padding:10px;margin:12px 0}.report-kicker{text-align:center;color:#58677a;font-size:10px;letter-spacing:1px;text-transform:uppercase}.report-number{font-size:10px;color:#58677a;text-align:center;margin:-10px 0 16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.stat{border:1px solid #c5ced8;padding:8px;text-align:center;break-inside:avoid}.stat b{display:block;font-size:17px}.stat span{font-size:9px;color:#58677a}.defect{border-top:1px solid #9aa8b8;padding:12px 0;break-inside:auto;page-break-inside:auto}.photo-table{display:grid;grid-template-columns:1fr 1fr;gap:12px}.photo-entry{margin:0 0 12px;border:1px solid #c5ced8;padding:7px;break-inside:avoid;page-break-inside:avoid}.photo-heading{display:flex;justify-content:space-between;font-size:10px;margin-bottom:5px}.photo-entry img{display:block;width:100%;height:220px;object-fit:contain}.photo-entry figcaption{font-size:10px;color:#58677a;margin-top:5px;overflow-wrap:anywhere}figure{break-inside:avoid;page-break-inside:avoid}table{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}td,th{border:1px solid #aeb9c6;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#edf1f5}.sign{margin-top:35px;break-inside:avoid}.small{font-size:10px;color:#58677a}.page-break{break-before:page;page-break-before:always}@media screen{body{max-width:850px;margin:20px auto;padding:0 18px}}'+
  '</style></head><body>'+
  '<div class="report-kicker">Технический отчёт по результатам обследования</div><h1>'+esc(title)+'</h1><div class="report-number">Номер отчёта: '+esc(reportNumber)+' · Сформирован: '+esc(generated)+'</div>'+
  '<div class="summary"><p><b>Тип объекта:</b> '+esc(o.type||'—')+'</p><p><b>Адрес:</b> '+esc(o.address||'—')+'</p>'+
@@ -469,6 +475,7 @@ $('makeReport').onclick=()=>{
  (defectHtml||'<p>Недостатки не зафиксированы.</p>')+
  '<h2>7. Итоговое заключение</h2><p>'+esc(conclusion||'Итоговое заключение не заполнено.').replace(/\n/g,'<br>')+'</p>'+
  '<div class="sign"><p><b>Специалист:</b> '+esc(inspector||'Не указан')+'</p><p>Подпись: ______________________________</p><p>Дата: __________________</p></div>'+
+ photoAppendixHtml+
  '<p class="small">Документ сформирован на основании сведений, внесённых в приложение. Нормативные и проектные основания, результаты измерений и выводы подлежат проверке специалистом перед подписанием и передачей заказчику.</p>'+
  '</body></html>';
  w.document.open();w.document.write(doc);w.document.close();
