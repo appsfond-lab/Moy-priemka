@@ -74,7 +74,7 @@
 <button id="makeReport">Открыть документ для печати / PDF</button><p class="hint">В системном окне печати выберите «Сохранить как PDF». Формулировки и выводы документа необходимо проверить перед передачей заказчику.</p>
 </div></section>
 <section id="tab-data" class="hidden">
-<div class="card"><h2>Резервная копия</h2><p class="hint">Экспорт сохранит карточки объектов, документы, дефекты и фотографии в один JSON-файл. Храните копию отдельно от телефона.</p><button id="exportData">Скачать резервную копию</button>
+<div class="card"><h2>Резервная копия</h2><p class="hint">Экспорт сохранит карточки объектов, документы, дефекты и фотографии в один JSON-файл. Храните копию отдельно от телефона.</p><button id="exportData">Скачать резервную копию</button><button id="protectStorage" class="secondary" type="button">Защитить данные от автоматической очистки</button><p id="storageProtection" class="hint">Проверка защиты локального хранилища…</p>
 <label>Восстановить данные из резервной копии</label><input id="importInput" type="file" accept=".json,application/json"><button id="importData" class="secondary">Импортировать копию</button></div>
 <div class="card"><h2>Личный журнал измерительных приборов</h2>
 <p class="hint">Записывайте идентификационные сведения и даты поверки / калибровки по документам прибора. Приложение не проверяет сведения в Госреестре и не подтверждает юридическую пригодность измерений.</p>
@@ -157,11 +157,26 @@ $('objectSelect').addEventListener('change',()=>{currentId=$('objectSelect').val
 $('saveObject').addEventListener('click',async()=>{let o=active();if(!o){o={id:uid(),type:'',date:today(),address:'',client:'',phone:'',builder:'',contract:'',notes:'',docs:[],defects:[],checks:{}};records.unshift(o);currentId=o.id;}Object.assign(o,{type:$('objType').value,date:$('objDate').value,address:$('objAddress').value.trim(),client:$('objClient').value.trim(),phone:$('objPhone').value.trim(),builder:$('objBuilder').value.trim(),contract:$('objContract').value.trim(),notes:$('objNotes').value.trim()});await persist();renderObject();notice('Карточка объекта сохранена');});
 function formatBytes(bytes){if(!Number.isFinite(bytes)||bytes<0)return '—';const units=['Б','КБ','МБ','ГБ'];let n=bytes,i=0;while(n>=1024&&i<units.length-1){n/=1024;i++;}return n.toLocaleString('ru-RU',{maximumFractionDigits:1})+' '+units[i];}
 async function updateStorageInfo(){
- const el=$('storageInfo');if(!el)return;
- if(!navigator.storage||!navigator.storage.estimate){el.textContent='Браузер не предоставляет оценку занятого хранилища. Делайте резервные копии регулярно.';return;}
- try{const x=await navigator.storage.estimate(),used=x.usage||0,quota=x.quota||0;el.textContent='Хранилище браузера: занято примерно '+formatBytes(used)+(quota?' из '+formatBytes(quota):'')+'. Значения приблизительные; резервная копия обязательна.';}
+ const el=$('storageInfo'),protection=$('storageProtection');if(!el)return;
+ if(!navigator.storage||!navigator.storage.estimate){el.textContent='Браузер не предоставляет оценку занятого хранилища. Делайте резервные копии регулярно.';}
+ else try{const x=await navigator.storage.estimate(),used=x.usage||0,quota=x.quota||0;el.textContent='Хранилище браузера: занято примерно '+formatBytes(used)+(quota?' из '+formatBytes(quota):'')+'. Значения приблизительные; резервная копия обязательна.';}
  catch(e){el.textContent='Не удалось определить объём занятого хранилища. Делайте резервные копии регулярно.';}
+ if(protection){
+  if(!navigator.storage||!navigator.storage.persisted){protection.textContent='Браузер не сообщает статус защиты хранилища. Резервные копии всё равно обязательны.';}
+  else try{const isPersistent=await navigator.storage.persisted();protection.textContent=isPersistent?'Защита включена: браузер подтвердил постоянное локальное хранилище. Резервные копии всё равно необходимы.':'Защита пока не включена. Можно запросить у браузера запрет автоматической очистки данных.';}
+  catch(e){protection.textContent='Не удалось проверить защиту локального хранилища.';}
+ }
 }
+$('protectStorage').addEventListener('click',async()=>{
+ const status=$('storageProtection'),button=$('protectStorage');
+ if(!navigator.storage||!navigator.storage.persist){status.textContent='Эта версия браузера не поддерживает запрос защиты хранилища. Делайте резервные копии регулярно.';return;}
+ button.disabled=true;button.textContent='Запрашиваем разрешение…';
+ try{
+  const granted=await navigator.storage.persist();
+  status.textContent=granted?'Браузер разрешил постоянное хранение данных. Это снижает риск автоматической очистки, но не заменяет резервные копии.':'Браузер не предоставил постоянное хранение. Чаще сохраняйте резервные копии на отдельное устройство.';
+ }catch(e){status.textContent='Не удалось запросить защиту хранилища. Проверьте поддержку браузера.';}
+ finally{button.disabled=false;button.textContent='Проверить защиту локального хранилища';}
+});
 function readFile(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({name:file.name,type:file.type||'application/octet-stream',size:file.size,data:r.result});r.onerror=()=>reject(r.error||new Error('Ошибка чтения файла'));r.readAsDataURL(file);});}
 function compress(file){return new Promise((resolve,reject)=>{if(!file.type.startsWith('image/'))return readFile(file).then(resolve,reject);const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{try{const max=1600,scale=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));const ctx=c.getContext('2d');if(!ctx)throw new Error('Canvas недоступен');ctx.drawImage(im,0,0,c.width,c.height);resolve({name:file.name,type:'image/jpeg',size:file.size,data:c.toDataURL('image/jpeg',.78)});}catch(err){reject(err);}};im.onerror=()=>readFile(file).then(resolve,reject);im.src=r.result;};r.onerror=()=>reject(r.error||new Error('Ошибка чтения изображения'));r.readAsDataURL(file);});}
 $('docsInput').addEventListener('change',async e=>{const o=active();if(!o){notice('Сначала сохраните карточку объекта');e.target.value='';return;}const files=Array.from(e.target.files||[]);for(const f of files){if(f.size>20*1024*1024&&!confirm('Файл «'+f.name+'» весит '+formatBytes(f.size)+'. Большие файлы могут занять много памяти телефона. Всё равно прикрепить?'))continue;try{o.docs.push(await compress(f));}catch(err){notice('Не удалось прочитать файл '+f.name);}}try{await persist();renderDocs();updateStorageInfo();if(files.length)notice('Обработка документов завершена');}catch(err){}e.target.value='';});
