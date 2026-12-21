@@ -248,6 +248,7 @@ function renderMeasurementPoints(){
  host.querySelectorAll('[data-point-note]').forEach(el=>el.oninput=()=>{const p=measurementPoints[Number(el.dataset.pointNote)];if(p)p.note=el.value;});
  host.querySelectorAll('[data-point-remove]').forEach(el=>el.onclick=()=>{measurementPoints.splice(Number(el.dataset.pointRemove),1);renderMeasurementPoints();});
  updateMeasurementSummary();
+ renderPhotoPreview();
 }
 function equipmentDetailsHtml(d){
  const eq=equipmentRecords.find(x=>x.id===d.equipmentId);if(!eq)return '';
